@@ -16,6 +16,14 @@
   "@appTitle": {
     "description": "Portfolio name used as the app title."
   },
+  "watchTitle": "Live stream",
+  "@watchTitle": {
+    "description": "Title of the live-stream watch page."
+  },
+  "streamUnavailable": "Stream unavailable",
+  "@streamUnavailable": {
+    "description": "Message shown when the public stream viewer URL is not configured."
+  },
   "profileDescription": "Mobile developer • Flutter, Swift/iOS & Unity AR Foundation • Previously at Thoughtworks and dti digital • CEFET-MG alumna\nIn my free time, I like building personal projects and automation tools, exploring digital design, and tinkering with all sorts of things. 🌺",
   "@profileDescription": {
     "description": "English translation of the personal profile description."
