@@ -16,6 +16,8 @@ flutter test
 
 The local app uses the production content endpoint by default. To try another endpoint, pass `--dart-define=PORTFOLIO_CONTENT_URL=https://.../v2/projects.json`.
 
+The live-stream page is available at `/watch` and at the root of `live.meifagundes.com`; the main domain's root remains the portfolio. Set its public Meshcast **VDO.Ninja View** URL with `--dart-define=PORTFOLIO_WATCH_URL='https://...'` when running or building. The app appends the `cleanoutput` query parameter without changing the URL's existing parameters. If the value is missing or invalid, the page shows **Stream unavailable** and does not create an iframe. Use only the public viewer URL—never an OBS publishing URL, stream key, or API token.
+
 ## Content
 
 Edit [`content/v2/projects.json`](content/v2/projects.json) to update project descriptions and technology labels. The JSON contract uses `schemaVersion: 2`; each entry contains `id`, integer `priority`, `title`, `descriptions`, `technologies`, `imageUrl`, and `links`. Descriptions contain Portuguese (`pt`) and English (`en`) versions, each with `concept` and `implementation` paragraphs. Technology labels are non-empty strings and must be unique within a project, ignoring case. Link types are `launch`, `download`, or `source`. Run `python3 scripts/validate_content.py` before opening a pull request.
@@ -30,7 +32,9 @@ Separate Firebase Hosting sites serve production content at `meifagundesdotcom-c
 
 GitHub Actions validates content-only changes without setting up Flutter. App changes run formatting, analysis, tests, and separate Wasm and JavaScript web builds. Merges to `develop` update development content and publish a seven-day stable app preview; merges to `master` publish production content and the app. GitHub OIDC exchanges short-lived credentials through a Workload Identity provider restricted to this repository's `develop` and `master` pushes. No Firebase credentials are stored in the repository.
 
-Firebase Hosting configuration and site targets are in [`firebase.json`](firebase.json) and [`.firebaserc`](.firebaserc). The `meifagundes.com` domain stays attached to the existing production app site.
+Firebase Hosting configuration and site targets are in [`firebase.json`](firebase.json) and [`.firebaserc`](.firebaserc). The app site's SPA fallback lets `/watch` load directly while existing static demos remain on their own paths. The `meifagundes.com` and `live.meifagundes.com` domains stay attached to the existing production app site.
+
+For CI and deployment, create a public GitHub Actions **repository variable** named `PORTFOLIO_WATCH_URL` under **Settings → Secrets and variables → Actions → Variables**. Both development and production builds read this variable. No viewer URL is stored in the repository; leaving the variable unset publishes the page in its unavailable state.
 
 ## Architecture
 
