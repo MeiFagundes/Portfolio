@@ -93,6 +93,11 @@ jobs:
           flutter build web --release --wasm
           --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
           --dart-define=PORTFOLIO_CONTENT_URL=https://meifagundesdotcom-content-dev.web.app/v2/projects.json
+      - name: Build pull request Wasm web app
+        if: github.event_name == 'pull_request'
+        run: >-
+          flutter build web --release --wasm
+          --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
       - run: python3 scripts/prepare_web.py
       - name: Verify static demos are present in the build
         run: |
