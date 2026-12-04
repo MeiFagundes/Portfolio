@@ -4,12 +4,22 @@ import '../l10n/generated/app_localizations.dart';
 import '../ui/core/app_theme.dart';
 import '../ui/home/home_view.dart';
 import '../ui/home/home_view_model.dart';
+import '../ui/watch/watch_view.dart';
 import 'dependencies.dart';
+import 'portfolio_content.dart';
 
 class PortfolioApp extends StatefulWidget {
-  const PortfolioApp({super.key, required this.dependencies, this.locale});
+  const PortfolioApp({
+    super.key,
+    required this.dependencies,
+    this.locale,
+    this.initialRoute,
+    this.hostname,
+  });
   final AppDependencies dependencies;
   final Locale? locale;
+  final String? initialRoute;
+  final String? hostname;
 
   @override
   State<PortfolioApp> createState() => _PortfolioAppState();
@@ -58,8 +68,20 @@ class _PortfolioAppState extends State<PortfolioApp> {
     ),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: Home(viewModel: _viewModel),
+    initialRoute: widget.initialRoute,
+    onGenerateRoute: (settings) => MaterialPageRoute<void>(
+      settings: settings,
+      builder: (context) => _isWatchRoute(settings.name)
+          ? WatchView(viewerUrl: widget.dependencies.watchViewerUrl)
+          : Home(viewModel: _viewModel),
+    ),
   );
+
+  bool _isWatchRoute(String? routeName) {
+    if (routeName == '/watch') return true;
+    return routeName == '/' &&
+        (widget.hostname ?? Uri.base.host) == PortfolioContent.watchHost;
+  }
 
   static String _resolveLanguageCode(List<String> languageCodes) {
     for (final languageCode in languageCodes) {

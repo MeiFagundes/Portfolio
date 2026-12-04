@@ -8,10 +8,12 @@ class AppDependencies {
   const AppDependencies({
     required this.projectRepository,
     required this.linkLauncher,
+    this.watchViewerUrl = '',
   });
 
   final ProjectRepository projectRepository;
   final LinkLauncher linkLauncher;
+  final String watchViewerUrl;
 }
 
 /// The composition root is the only place that resolves plugin singletons.
@@ -30,5 +32,6 @@ Future<AppDependencies> createAppDependencies() async {
       ),
     ),
     linkLauncher: const UrlLauncherService(),
+    watchViewerUrl: const String.fromEnvironment('PORTFOLIO_WATCH_URL'),
   );
 }
