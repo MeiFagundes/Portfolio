@@ -6,4 +6,5 @@ abstract final class PortfolioContent {
   static const emailUrl = 'mailto:mei@meifagundes.com';
   static const githubUrl = 'https://github.com/MeiFagundes';
   static const linkedinUrl = 'https://www.linkedin.com/in/meifagundes';
+  static const watchHost = 'live.meifagundes.com';
 }

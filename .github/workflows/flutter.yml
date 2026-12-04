@@ -11,6 +11,7 @@ permissions:
 
 env:
   FIREBASE_PROJECT_ID: meifagundesdotcom
+  PORTFOLIO_WATCH_URL: ${{ vars.PORTFOLIO_WATCH_URL }}
 
 concurrency:
   group: portfolio-ci-${{ github.workflow }}-${{ github.ref }}
@@ -83,12 +84,20 @@ jobs:
       - run: flutter test
       - name: Build Wasm web app
         if: github.ref == 'refs/heads/master'
-        run: flutter build web --release --wasm
+        run: >-
+          flutter build web --release --wasm
+          --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
       - name: Build development Wasm web app
         if: github.ref == 'refs/heads/develop'
         run: >-
           flutter build web --release --wasm
+          --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
           --dart-define=PORTFOLIO_CONTENT_URL=https://meifagundesdotcom-content-dev.web.app/v2/projects.json
+      - name: Build pull request Wasm web app
+        if: github.event_name == 'pull_request'
+        run: >-
+          flutter build web --release --wasm
+          --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
       - run: python3 scripts/prepare_web.py
       - name: Verify static demos are present in the build
         run: |
@@ -96,7 +105,9 @@ jobs:
             test -f "build/web/$demo/index.html"
           done
       - name: Build JavaScript compatibility web app
-        run: flutter build web --release --output=build/web-js
+        run: >-
+          flutter build web --release --output=build/web-js
+          --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-web-${{ github.sha }}

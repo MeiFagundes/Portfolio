@@ -18,10 +18,12 @@ class PortfolioBootstrap extends StatefulWidget {
 
 class _PortfolioBootstrapState extends State<PortfolioBootstrap> {
   late BootstrapViewModel _viewModel;
+  late final String _initialRoute;
 
   @override
   void initState() {
     super.initState();
+    _initialRoute = WidgetsBinding.instance.platformDispatcher.defaultRouteName;
     _viewModel = BootstrapViewModel(initialize: widget.initialize)
       ..initialize();
   }
@@ -54,6 +56,7 @@ class _PortfolioBootstrapState extends State<PortfolioBootstrap> {
         return PortfolioApp(
           dependencies: _viewModel.dependencies!,
           locale: widget.locale,
+          initialRoute: _initialRoute,
         );
       }
       return MaterialApp(
@@ -67,7 +70,8 @@ class _PortfolioBootstrapState extends State<PortfolioBootstrap> {
         ),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
+        onGenerateRoute: (settings) => MaterialPageRoute<void>(
+          settings: settings,
           builder: (context) {
             final strings = AppLocalizations.of(context);
             return Scaffold(
