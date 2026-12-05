@@ -20,6 +20,10 @@
   "@watchTitle": {
     "description": "Título da página para assistir à transmissão ao vivo."
   },
+  "openStream": "Abrir transmissão",
+  "@openStream": {
+    "description": "Link para abrir a transmissão caso o redirecionamento automático não ocorra."
+  },
   "streamUnavailable": "Transmissão indisponível",
   "@streamUnavailable": {
     "description": "Mensagem exibida quando a URL pública de visualização da transmissão não está configurada."

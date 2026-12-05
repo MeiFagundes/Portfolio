@@ -16,7 +16,7 @@ flutter test
 
 The local app uses the production content endpoint by default. To try another endpoint, pass `--dart-define=PORTFOLIO_CONTENT_URL=https://.../v2/projects.json`.
 
-The live-stream page is available at `/watch` and at the root of `live.meifagundes.com`; the main domain's root remains the portfolio. Set its public Meshcast **VDO.Ninja View** URL with `--dart-define=PORTFOLIO_WATCH_URL='https://...'` when running or building. The app appends the `cleanoutput` query parameter without changing the URL's existing parameters. If the value is missing or invalid, the page shows **Stream unavailable** and does not create an iframe. Use only the public viewer URL—never an OBS publishing URL, stream key, or API token.
+`/watch` and the root of `live.meifagundes.com` redirect in the same browser tab to the configured public player; the main domain's root remains the portfolio. Set the Meshcast **Viewer URL** from **Watch & Share → Share Link** with `--dart-define=PORTFOLIO_WATCH_URL='https://...'` when running or building. The redirect uses this URL as provided. If the value is missing or invalid, the page shows **Stream unavailable**. Use only the public viewer URL—never an OBS publishing URL, stream key, or API token.
 
 ## Content
 

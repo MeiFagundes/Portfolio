@@ -2,41 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meifagundesdotcom/app/app.dart';
 import 'package:meifagundesdotcom/app/bootstrap.dart';
-import 'package:meifagundesdotcom/app/dependencies.dart';
 import 'package:meifagundesdotcom/app/portfolio_content.dart';
-import 'package:meifagundesdotcom/data/services/link_launcher.dart';
+import 'package:meifagundesdotcom/l10n/generated/app_localizations.dart';
 import 'package:meifagundesdotcom/ui/watch/watch_url.dart';
 import 'package:meifagundesdotcom/ui/watch/watch_view.dart';
-import 'package:meifagundesdotcom/ui/watch/widgets/stream_frame.dart';
 
 import '../fakes.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('watchEmbedUrl', () {
-    test('returns null without a valid public HTTP viewer URL', () {
-      expect(watchEmbedUrl(''), isNull);
-      expect(watchEmbedUrl('   '), isNull);
-      expect(watchEmbedUrl('not a URL'), isNull);
-      expect(watchEmbedUrl('javascript:alert(1)'), isNull);
-    });
-
-    test('adds cleanoutput without changing existing parameters', () {
-      final uri = watchEmbedUrl(
-        'https://vdo.ninja/?view=publicViewer&scene&muted=false#stream',
-      );
-
+  group('watchPageUrl', () {
+    test('only accepts public Meshcast watch pages over HTTPS', () {
+      expect(watchPageUrl(''), isNull);
+      expect(watchPageUrl('   '), isNull);
+      expect(watchPageUrl('not a URL'), isNull);
+      expect(watchPageUrl('javascript:alert(1)'), isNull);
+      expect(watchPageUrl('http://app.meshcast.io/view/st_example'), isNull);
+      expect(watchPageUrl('https://example.com/view/st_example'), isNull);
       expect(
-        uri.toString(),
-        'https://vdo.ninja/?view=publicViewer&scene&muted=false'
-        '&cleanoutput#stream',
+        watchPageUrl('https://app.meshcast.io/api/gateway/whip/pk_example'),
+        isNull,
+      );
+      expect(
+        watchPageUrl('https://user@app.meshcast.io/view/st_example'),
+        isNull,
       );
     });
 
-    test('does not duplicate an existing cleanoutput parameter', () {
-      const url = 'https://vdo.ninja/?view=publicViewer&cleanoutput';
-      expect(watchEmbedUrl(url).toString(), url);
+    test('keeps existing viewer URL parameters and fragment', () {
+      const url = 'https://app.meshcast.io/view/st_example?quality=high#stream';
+      expect(watchPageUrl(url).toString(), url);
     });
   });
 
@@ -57,45 +53,30 @@ void main() {
 
     expect(find.byType(WatchView), findsOneWidget);
     expect(find.text('Stream unavailable'), findsOneWidget);
-    expect(find.byType(StreamFrame), findsNothing);
+    expect(find.text('Open stream'), findsNothing);
   });
 
   testWidgets(
-    '/watch embeds the configured viewer at desktop and mobile sizes',
+    'watch redirects once and offers a button if the page stays open',
     (tester) async {
-      tester.platformDispatcher.defaultRouteNameTestValue = '/watch';
-      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      tester.view.devicePixelRatio = 1;
-
-      final dependencies = AppDependencies(
-        projectRepository: FakeProjectRepository(() async => []),
-        linkLauncher: const UrlLauncherService(),
-        watchViewerUrl: 'https://vdo.ninja/?view=publicViewer&label=Portfolio',
-      );
+      const viewerUrl = 'https://app.meshcast.io/view/st_example?quality=high';
+      final destinations = <Uri>[];
       await tester.pumpWidget(
-        PortfolioApp(dependencies: dependencies, locale: const Locale('en')),
+        MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: WatchView(
+            viewerUrl: viewerUrl,
+            openViewer: (url) async => destinations.add(url),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
-      for (final size in [const Size(1440, 900), const Size(390, 844)]) {
-        tester.view.physicalSize = size;
-        await tester.pumpAndSettle();
-
-        expect(find.byType(WatchView), findsOneWidget);
-        expect(find.text('Stream unavailable'), findsNothing);
-        final frame = tester.widget<StreamFrame>(find.byType(StreamFrame));
-        expect(
-          frame.url.toString(),
-          'https://vdo.ninja/?view=publicViewer&label=Portfolio&cleanoutput',
-        );
-        final frameSize = tester.getSize(find.byType(StreamFrame));
-        expect(frameSize.width / frameSize.height, closeTo(16 / 9, 0.001));
-        expect(frameSize.width, lessThanOrEqualTo(size.width));
-        expect(frameSize.height, lessThanOrEqualTo(size.height));
-        expect(tester.takeException(), isNull);
-      }
+      expect(destinations, [Uri.parse(viewerUrl)]);
+      await tester.tap(find.text('Open stream'));
+      expect(destinations, [Uri.parse(viewerUrl), Uri.parse(viewerUrl)]);
     },
   );
 

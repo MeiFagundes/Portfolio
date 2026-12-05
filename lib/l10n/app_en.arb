@@ -20,6 +20,10 @@
   "@watchTitle": {
     "description": "Title of the live-stream watch page."
   },
+  "openStream": "Open stream",
+  "@openStream": {
+    "description": "Link to open the stream if the automatic redirect does not start."
+  },
   "streamUnavailable": "Stream unavailable",
   "@streamUnavailable": {
     "description": "Message shown when the public stream viewer URL is not configured."

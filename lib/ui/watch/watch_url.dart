@@ -1,16 +1,14 @@
-Uri? watchEmbedUrl(String configuredUrl) {
-  final value = configuredUrl.trim();
-  if (value.isEmpty) return null;
+final _meshcastViewerPath = RegExp(r'^/view/st_[A-Za-z0-9_-]+/?$');
 
-  final uri = Uri.tryParse(value);
+Uri? watchPageUrl(String configuredUrl) {
+  final uri = Uri.tryParse(configuredUrl.trim());
   if (uri == null ||
-      !const {'http', 'https'}.contains(uri.scheme) ||
-      uri.host.isEmpty) {
+      uri.scheme != 'https' ||
+      uri.host != 'app.meshcast.io' ||
+      uri.port != 443 ||
+      !_meshcastViewerPath.hasMatch(uri.path) ||
+      uri.userInfo.isNotEmpty) {
     return null;
   }
-
-  if (uri.queryParametersAll.containsKey('cleanoutput')) return uri;
-  return uri.replace(
-    query: uri.query.isEmpty ? 'cleanoutput' : '${uri.query}&cleanoutput',
-  );
+  return uri;
 }
