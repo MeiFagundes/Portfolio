@@ -1,18 +1,38 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/generated/app_localizations.dart';
+import 'watch_navigation.dart';
 import 'watch_url.dart';
-import 'widgets/stream_frame.dart';
 
-class WatchView extends StatelessWidget {
-  const WatchView({super.key, required this.viewerUrl});
+class WatchView extends StatefulWidget {
+  const WatchView({
+    super.key,
+    required this.viewerUrl,
+    this.openViewer = openWatchPage,
+  });
 
   final String viewerUrl;
+  final Future<void> Function(Uri) openViewer;
+
+  @override
+  State<WatchView> createState() => _WatchViewState();
+}
+
+class _WatchViewState extends State<WatchView> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || ModalRoute.isCurrentOf(context) == false) return;
+      final url = watchPageUrl(widget.viewerUrl);
+      if (url != null) widget.openViewer(url);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context);
-    final embedUrl = watchEmbedUrl(viewerUrl);
+    final url = watchPageUrl(widget.viewerUrl);
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -26,21 +46,15 @@ class WatchView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Center(
-            child: embedUrl == null
+            child: url == null
                 ? Text(
                     strings.streamUnavailable,
                     textAlign: TextAlign.center,
                     style: TextStyle(fontSize: 18, color: Colors.grey[400]),
                   )
-                : ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 1280),
-                    child: AspectRatio(
-                      aspectRatio: 16 / 9,
-                      child: StreamFrame(
-                        url: embedUrl,
-                        title: strings.watchTitle,
-                      ),
-                    ),
+                : FilledButton(
+                    onPressed: () => widget.openViewer(url),
+                    child: Text(strings.openStream),
                   ),
           ),
         ),
