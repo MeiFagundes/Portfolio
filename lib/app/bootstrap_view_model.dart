@@ -26,7 +26,10 @@ class BootstrapViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       final dependencies = await Future<AppDependencies>.sync(_initialize);
-      if (_disposed) return;
+      if (_disposed) {
+        dependencies.dispose();
+        return;
+      }
       _dependencies = dependencies;
       _status = BootstrapStatus.ready;
     } catch (_) {
@@ -41,6 +44,7 @@ class BootstrapViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _dependencies?.dispose();
     super.dispose();
   }
 }

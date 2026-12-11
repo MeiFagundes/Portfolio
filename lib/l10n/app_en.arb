@@ -1,17 +1,5 @@
 {
   "@@locale": "en",
-  "languageSelectorLabel": "Language",
-  "@languageSelectorLabel": {
-    "description": "Accessible label for the language selector."
-  },
-  "portugueseLanguage": "Português",
-  "@portugueseLanguage": {
-    "description": "Portuguese language name in the selector."
-  },
-  "englishLanguage": "English",
-  "@englishLanguage": {
-    "description": "English language name in the selector."
-  },
   "appTitle": "Mei Fagundes",
   "@appTitle": {
     "description": "Portfolio name used as the app title."
@@ -67,6 +55,14 @@
   "viewSource": "View on GitHub",
   "@viewSource": {
     "description": "Label for the link to view project source code."
+  },
+  "projectActionLabel": "{action}: {project}",
+  "@projectActionLabel": {
+    "description": "Accessible name distinguishing the same action on different projects.",
+    "placeholders": {
+      "action": { "type": "String" },
+      "project": { "type": "String" }
+    }
   },
   "email": "Email",
   "@email": {

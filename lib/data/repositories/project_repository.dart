@@ -2,17 +2,27 @@ import 'package:meifagundesdotcom/data/services/project_service.dart';
 import 'package:meifagundesdotcom/models/project_model.dart';
 
 abstract interface class ProjectRepository {
-  Future<List<ProjectModel>> loadProjects();
+  Future<List<ProjectModel>> loadProjects({Future<void>? abortTrigger});
 }
 
 class DefaultProjectRepository implements ProjectRepository {
+  static const _projectFields = {
+    'id',
+    'priority',
+    'title',
+    'descriptions',
+    'technologies',
+    'imageUrl',
+    'links',
+  };
+
   final ProjectService _service;
 
   DefaultProjectRepository(this._service);
 
   @override
-  Future<List<ProjectModel>> loadProjects() async {
-    final documents = await _service.loadProjects();
+  Future<List<ProjectModel>> loadProjects({Future<void>? abortTrigger}) async {
+    final documents = await _service.loadProjects(abortTrigger: abortTrigger);
     final ids = <String>{};
     for (final document in documents) {
       final id = _requiredString(document, 'id');
@@ -34,6 +44,11 @@ class DefaultProjectRepository implements ProjectRepository {
   }
 
   ProjectModel _projectFromDocument(Map<String, dynamic> document) {
+    if (document.length != _projectFields.length ||
+        !_projectFields.every(document.containsKey)) {
+      throw const FormatException('Unexpected fields in a v2 project.');
+    }
+
     final rawDescriptions = document['descriptions'];
     if (rawDescriptions is! Map ||
         rawDescriptions.length != 2 ||
@@ -86,8 +101,13 @@ class DefaultProjectRepository implements ProjectRepository {
     final links = <ProjectLink>[];
     for (var index = 0; index < rawLinks.length; index++) {
       final rawLink = rawLinks[index];
-      if (rawLink is! Map) {
-        throw FormatException('Project link at index $index must be a map.');
+      if (rawLink is! Map ||
+          rawLink.length != 2 ||
+          !rawLink.containsKey('type') ||
+          !rawLink.containsKey('url')) {
+        throw FormatException(
+          'Project link at index $index must contain only type and URL.',
+        );
       }
 
       final rawType = _requiredString(rawLink, 'type');
@@ -104,6 +124,7 @@ class DefaultProjectRepository implements ProjectRepository {
     _requiredUri(imageUrl, 'imageUrl');
 
     return ProjectModel(
+      id: _requiredString(document, 'id'),
       title: _requiredString(document, 'title'),
       descriptions: descriptions,
       technologies: technologies,

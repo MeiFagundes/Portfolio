@@ -22,6 +22,7 @@ void main() {
       final projects = await repository.loadProjects();
 
       expect(projects, hasLength(1));
+      expect(projects.single.id, 'Project-id');
       expect(projects.single.title, 'Project');
       expect(
         projects.single.descriptions['pt']!.concept,
@@ -78,6 +79,7 @@ void main() {
         'en': const ProjectDescription(concept: 'C', implementation: 'I'),
       };
       final project = ProjectModel(
+        id: 'project',
         title: 'Project',
         descriptions: descriptions,
         technologies: technologies,
@@ -150,6 +152,26 @@ void main() {
       },
     );
 
+    test('rejects extra project and link fields in v2 documents', () async {
+      for (final document in [
+        _document()..['unexpected'] = true,
+        _document(
+          links: [
+            {
+              'type': 'launch',
+              'url': 'https://example.com',
+              'unexpected': true,
+            },
+          ],
+        ),
+      ]) {
+        final repository = DefaultProjectRepository(
+          FakeProjectService([document]),
+        );
+        await expectLater(repository.loadProjects(), throwsFormatException);
+      }
+    });
+
     test('propagates service failures', () async {
       final error = StateError('service unavailable');
       final repository = DefaultProjectRepository(
@@ -186,6 +208,7 @@ Map<String, dynamic> _document({
 };
 
 ProjectModel _model(String title) => ProjectModel(
+  id: title.toLowerCase().replaceAll(' ', '-'),
   title: title,
   descriptions: const {
     'pt': ProjectDescription(concept: 'Concept', implementation: 'Build'),
@@ -205,7 +228,9 @@ class FakeProjectService implements ProjectService {
   final Object? error;
 
   @override
-  Future<List<Map<String, dynamic>>> loadProjects() {
+  Future<List<Map<String, dynamic>>> loadProjects({
+    Future<void>? abortTrigger,
+  }) {
     final error = this.error;
     if (error != null) return Future.error(error);
     return Future.value(documents);

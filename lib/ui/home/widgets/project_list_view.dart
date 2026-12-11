@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/generated/app_localizations.dart';
 import '../../core/text_styles.dart';
@@ -8,6 +8,7 @@ import 'project_card.dart';
 /// Rendering only: data loading and retries belong to the home view model.
 class ProjectListView extends StatelessWidget {
   const ProjectListView({super.key, required this.viewModel});
+
   final HomeViewModel viewModel;
 
   @override
@@ -36,10 +37,14 @@ class ProjectListView extends StatelessWidget {
         content = viewModel.projects.isEmpty
             ? Text(strings.noProjects)
             : Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   for (final project in viewModel.projects)
-                    ProjectCard(project, onOpenLink: viewModel.openLink),
+                    ProjectCard(
+                      project,
+                      key: ValueKey(project.id),
+                      onOpenLink: viewModel.openLink,
+                      deferImage: true,
+                    ),
                 ],
               );
     }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:meifagundesdotcom/ui/home/home_view_model.dart';
 import 'package:meifagundesdotcom/l10n/generated/app_localizations.dart';
 import 'package:meifagundesdotcom/app/portfolio_content.dart';
@@ -12,19 +12,16 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, child) => Scaffold(
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return constraints.maxWidth >= 1160 &&
-                      constraints.maxHeight >= 700 &&
-                      MediaQuery.textScalerOf(context).scale(1) <= 1.2
-                  ? desktopLayout(context)
-                  : mobileLayout(context);
-            },
-          ),
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return constraints.maxWidth >= 1160 &&
+                    constraints.maxHeight >= 700 &&
+                    MediaQuery.textScalerOf(context).scale(1) <= 1.2
+                ? desktopLayout(context)
+                : mobileLayout(context);
+          },
         ),
       ),
     );
@@ -33,20 +30,18 @@ class Home extends StatelessWidget {
   Widget mobileLayout(BuildContext context) {
     return SingleChildScrollView(
       child: Center(
-        child: Container(
+        child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 800),
           child: Padding(
             padding: const EdgeInsets.all(20),
-            child: Center(
-              child: Column(
-                children: [
-                  Profile(onOpenLink: viewModel.openLink),
-                  const Divider(),
-                  projectList,
-                  sourceButton(context),
-                  versionNumber(context),
-                ],
-              ),
+            child: Column(
+              children: [
+                Profile(onOpenLink: viewModel.openLink),
+                const Divider(),
+                projectList,
+                sourceButton(context),
+                versionNumber(context),
+              ],
             ),
           ),
         ),
@@ -92,13 +87,15 @@ class Home extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          AppLocalizations.of(context).builtWith,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            color: Colors.grey,
-            letterSpacing: 0.7,
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context).builtWith,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: Colors.grey,
+              letterSpacing: 0.7,
+            ),
           ),
         ),
         const FlutterLogo(size: 58, style: FlutterLogoStyle.horizontal),
@@ -118,5 +115,8 @@ class Home extends StatelessWidget {
     );
   }
 
-  Widget get projectList => ProjectListView(viewModel: viewModel);
+  Widget get projectList => ListenableBuilder(
+    listenable: viewModel,
+    builder: (context, child) => ProjectListView(viewModel: viewModel),
+  );
 }

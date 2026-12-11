@@ -10,11 +10,29 @@
       ],
       "rewrites": [
         {
-          "source": "**",
+          "source": "!/{main.dart.js,main.dart.mjs,main.dart.wasm,flutter_bootstrap.js,flutter.js,flutter_service_worker.js,canvaskit/**/*.@(js|wasm)}",
           "destination": "/index.html"
         }
       ],
       "headers": [
+        {
+          "source": "/",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, max-age=0, must-revalidate"
+            }
+          ]
+        },
+        {
+          "source": "/watch",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, max-age=0, must-revalidate"
+            }
+          ]
+        },
         {
           "source": "/index.html",
           "headers": [
@@ -71,6 +89,15 @@
         },
         {
           "source": "/main.dart.mjs",
+          "headers": [
+            {
+              "key": "Cache-Control",
+              "value": "no-cache, max-age=0, must-revalidate"
+            }
+          ]
+        },
+        {
+          "source": "!/@(pokedex|my-quimica-lab|phaser-poc|polaris-ai){,/**}",
           "headers": [
             {
               "key": "Cache-Control",

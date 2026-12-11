@@ -26,6 +26,7 @@ jobs:
     outputs:
       app: ${{ steps.filter.outputs.app }}
       content: ${{ steps.filter.outputs.content }}
+      validation: ${{ steps.filter.outputs.validation }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
@@ -45,7 +46,7 @@ jobs:
               - 'l10n.yaml'
               - 'firebase.json'
               - '.firebaserc'
-              - '.github/workflows/**'
+              - 'analysis_options.yaml'
               - 'scripts/prepare_web.py'
             content:
               - 'firebase.json'
@@ -53,6 +54,9 @@ jobs:
               - 'content/**'
               - 'scripts/validate_content.py'
               - 'scripts/tests/**'
+            validation:
+              - '.github/workflows/**'
+              - 'scripts/**'
 
   validate-content:
     needs: changes
@@ -66,15 +70,28 @@ jobs:
       - run: python scripts/validate_content.py
       - run: python -m unittest discover -s scripts/tests
 
+  validate-scripts:
+    needs: changes
+    if: needs.changes.outputs.validation == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts/tests
+
   verify-app:
     needs: changes
-    if: needs.changes.outputs.app == 'true'
+    if: >-
+      needs.changes.outputs.app == 'true' ||
+      needs.changes.outputs.validation == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.47.7'
+          flutter-version: '3.50.2'
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
@@ -145,15 +162,120 @@ jobs:
         if: github.ref == 'refs/heads/master'
         run: firebase deploy --only hosting:content --project "$FIREBASE_PROJECT_ID" --non-interactive
 
+  publish-eligibility:
+    needs: [changes, validate-content, validate-scripts, verify-app, deploy-content]
+    # always() is required: without it this job is skipped as soon as a content
+    # job fails or is skipped, so the decision below would never run and the
+    # eligibility output would be empty.
+    if: always()
+    runs-on: ubuntu-latest
+    outputs:
+      eligible: ${{ steps.decide.outputs.eligible }}
+    steps:
+      - name: Decide app publishing eligibility
+        id: decide
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          APP_CHANGED: ${{ needs.changes.outputs.app }}
+          CONTENT_CHANGED: ${{ needs.changes.outputs.content }}
+          VALIDATION_CHANGED: ${{ needs.changes.outputs.validation }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          CONTENT_VALIDATION_RESULT: ${{ needs.validate-content.result }}
+          SCRIPT_VALIDATION_RESULT: ${{ needs.validate-scripts.result }}
+          APP_VERIFICATION_RESULT: ${{ needs.verify-app.result }}
+          CONTENT_DEPLOY_RESULT: ${{ needs.deploy-content.result }}
+        run: |
+          # App publishing is eligible only when every required upstream check
+          # succeeded. A content job that was skipped because validation failed,
+          # was cancelled, or was skipped despite successful validation must
+          # block app publishing; a content job skipped because no content
+          # changed must not. An unclear or failed classification blocks too.
+          set -u
+          : "${GITHUB_OUTPUT:?GITHUB_OUTPUT must be set}"
+
+          block() {
+            echo "::error::App publishing is blocked: $1"
+            exit 1
+          }
+          not_applicable() {
+            echo "App publishing does not apply: $1"
+            echo "eligible=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          if [ "${CHANGES_RESULT:-}" != success ]; then
+            block "change classification did not succeed (was '${CHANGES_RESULT:-missing}')"
+          fi
+          case "${APP_CHANGED:-}" in
+            true|false) ;;
+            *) block "app change classification is unclear (was '${APP_CHANGED:-missing}')" ;;
+          esac
+          case "${CONTENT_CHANGED:-}" in
+            true|false) ;;
+            *) block "content change classification is unclear (was '${CONTENT_CHANGED:-missing}')" ;;
+          esac
+          case "${VALIDATION_CHANGED:-}" in
+            true|false) ;;
+            *) block "validation change classification is unclear (was '${VALIDATION_CHANGED:-missing}')" ;;
+          esac
+
+          if [ "$VALIDATION_CHANGED" = true ] &&
+            [ "${SCRIPT_VALIDATION_RESULT:-}" != success ]; then
+            block "validation files changed but tests did not succeed (was '${SCRIPT_VALIDATION_RESULT:-missing}')"
+          fi
+          if [ "$VALIDATION_CHANGED" = false ] &&
+            [ "${SCRIPT_VALIDATION_RESULT:-}" != skipped ]; then
+            block "validation tests ran without a matching change (was '${SCRIPT_VALIDATION_RESULT:-missing}')"
+          fi
+
+          if [ "$EVENT_NAME" != push ]; then
+            not_applicable "the ${EVENT_NAME} event does not publish"
+          fi
+          if [ "$APP_CHANGED" != true ]; then
+            not_applicable "no app files changed"
+          fi
+          case "${REF:-}" in
+            refs/heads/develop | refs/heads/master) ;;
+            *) not_applicable "${REF:-an unknown ref} is not a publishing branch" ;;
+          esac
+          if [ "${APP_VERIFICATION_RESULT:-}" != success ]; then
+            block "app verification did not succeed (was '${APP_VERIFICATION_RESULT:-missing}')"
+          fi
+
+          if [ "$CONTENT_CHANGED" = true ]; then
+            if [ "${CONTENT_VALIDATION_RESULT:-}" != success ]; then
+              block "content changed but validation did not succeed (was '${CONTENT_VALIDATION_RESULT:-missing}')"
+            fi
+            if [ "${CONTENT_DEPLOY_RESULT:-}" != success ]; then
+              block "content changed and validated but content publishing did not succeed (was '${CONTENT_DEPLOY_RESULT:-missing}')"
+            fi
+          else
+            if [ "${CONTENT_VALIDATION_RESULT:-}" != skipped ]; then
+              block "no content changed but content validation was '${CONTENT_VALIDATION_RESULT:-missing}' instead of skipped"
+            fi
+            if [ "${CONTENT_DEPLOY_RESULT:-}" != skipped ]; then
+              block "no content changed but content publishing was '${CONTENT_DEPLOY_RESULT:-missing}' instead of skipped"
+            fi
+          fi
+
+          echo "eligible=true" >> "$GITHUB_OUTPUT"
+          echo "App publishing is eligible."
+
   deploy-app:
-    needs: [changes, verify-app, deploy-content]
+    needs: [changes, verify-app, deploy-content, publish-eligibility]
+    # Keep always(): the job must be evaluated even when an upstream job failed
+    # or was skipped. Every prerequisite is asserted explicitly below, so a
+    # skipped content job cannot make app publishing eligible by default
+    # success semantics.
     if: >-
       always() &&
       github.event_name == 'push' &&
       needs.changes.result == 'success' &&
       needs.changes.outputs.app == 'true' &&
       needs.verify-app.result == 'success' &&
-      (needs.deploy-content.result == 'success' || needs.deploy-content.result == 'skipped') &&
+      needs.publish-eligibility.result == 'success' &&
+      needs.publish-eligibility.outputs.eligible == 'true' &&
       (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/master')
     runs-on: ubuntu-latest
     permissions:
@@ -185,7 +307,7 @@ jobs:
 
   verification-gate:
     if: always()
-    needs: [changes, validate-content, verify-app, deploy-content, deploy-app]
+    needs: [changes, validate-content, validate-scripts, verify-app, deploy-content, deploy-app]
     runs-on: ubuntu-latest
     steps:
       - name: Check all required jobs
@@ -194,22 +316,49 @@ jobs:
           REF_NAME: ${{ github.ref }}
           APP_CHANGED: ${{ needs.changes.outputs.app }}
           CONTENT_CHANGED: ${{ needs.changes.outputs.content }}
+          VALIDATION_CHANGED: ${{ needs.changes.outputs.validation }}
           CHANGES_RESULT: ${{ needs.changes.result }}
           CONTENT_VALIDATION_RESULT: ${{ needs.validate-content.result }}
+          SCRIPT_VALIDATION_RESULT: ${{ needs.validate-scripts.result }}
           APP_VERIFICATION_RESULT: ${{ needs.verify-app.result }}
           CONTENT_DEPLOY_RESULT: ${{ needs.deploy-content.result }}
           APP_DEPLOY_RESULT: ${{ needs.deploy-app.result }}
         run: |
           test "$CHANGES_RESULT" = success
+          case "$APP_CHANGED" in
+            true|false) ;;
+            *) exit 1 ;;
+          esac
+          case "$CONTENT_CHANGED" in
+            true|false) ;;
+            *) exit 1 ;;
+          esac
+          case "$VALIDATION_CHANGED" in
+            true|false) ;;
+            *) exit 1 ;;
+          esac
           if [ "$CONTENT_CHANGED" = true ]; then
             test "$CONTENT_VALIDATION_RESULT" = success
+          else
+            test "$CONTENT_VALIDATION_RESULT" = skipped
           fi
-          if [ "$APP_CHANGED" = true ]; then
+          if [ "$VALIDATION_CHANGED" = true ]; then
+            test "$SCRIPT_VALIDATION_RESULT" = success
+          else
+            test "$SCRIPT_VALIDATION_RESULT" = skipped
+          fi
+          if [ "$APP_CHANGED" = true ] || [ "$VALIDATION_CHANGED" = true ]; then
             test "$APP_VERIFICATION_RESULT" = success
+          else
+            test "$APP_VERIFICATION_RESULT" = skipped
           fi
           if [ "$EVENT_NAME" = push ] && [ "$CONTENT_CHANGED" = true ]; then
             test "$CONTENT_DEPLOY_RESULT" = success
+          elif [ "$EVENT_NAME" = push ]; then
+            test "$CONTENT_DEPLOY_RESULT" = skipped
           fi
           if [ "$EVENT_NAME" = push ] && [ "$APP_CHANGED" = true ]; then
             test "$APP_DEPLOY_RESULT" = success
+          elif [ "$EVENT_NAME" = push ]; then
+            test "$APP_DEPLOY_RESULT" = skipped
           fi

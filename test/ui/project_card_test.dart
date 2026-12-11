@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meifagundesdotcom/l10n/generated/app_localizations.dart';
 import 'package:meifagundesdotcom/models/project_model.dart';
@@ -74,6 +74,36 @@ void main() {
     }
   }
 
+  testWidgets('card preserves width and text-scale breakpoints', (
+    tester,
+  ) async {
+    for (final (width, scale, desktop) in [
+      (705.0, 1.0, true),
+      (704.0, 1.0, false),
+      (1000.0, 1.2, true),
+      (1000.0, 1.21, false),
+    ]) {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = Size(width, 900);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final project = _project(['Dart']);
+      await tester.pumpWidget(_host(project, 'en', scale));
+      await tester.pumpAndSettle();
+      final imageTop = tester.getTopLeft(find.byType(Image)).dy;
+      final descriptionBottom = tester
+          .getBottomLeft(
+            find.text(project.descriptionForLanguage('en').concept),
+          )
+          .dy;
+      expect(
+        desktop ? imageTop < descriptionBottom : imageTop > descriptionBottom,
+        isTrue,
+      );
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('empty technology lists omit labels and keep actions', (
     tester,
   ) async {
@@ -86,6 +116,7 @@ void main() {
 }
 
 ProjectModel _project(List<String> technologies) => ProjectModel(
+  id: 'project',
   title: 'A project with a long descriptive title',
   descriptions: const {
     'pt': ProjectDescription(

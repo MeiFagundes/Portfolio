@@ -1,14 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../l10n/generated/app_localizations.dart';
-import '../ui/core/app_theme.dart';
 import 'app.dart';
+import 'app_shell.dart';
 import 'bootstrap_view_model.dart';
 import 'dependencies.dart';
-import 'app_locale_view_model.dart';
 
 class PortfolioBootstrap extends StatefulWidget {
   const PortfolioBootstrap({super.key, required this.initialize, this.locale});
+
   final Future<AppDependencies> Function() initialize;
   final Locale? locale;
 
@@ -59,17 +59,8 @@ class _PortfolioBootstrapState extends State<PortfolioBootstrap> {
           initialRoute: _initialRoute,
         );
       }
-      return MaterialApp(
-        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-        theme: buildAppTheme(),
+      return PortfolioAppShell(
         locale: widget.locale,
-        localeListResolutionCallback: (locales, supportedLocales) => Locale(
-          AppLocaleViewModel.resolveLanguageCode(
-            locales?.map((locale) => locale.languageCode).toList() ?? const [],
-          ),
-        ),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
         onGenerateRoute: (settings) => MaterialPageRoute<void>(
           settings: settings,
           builder: (context) {

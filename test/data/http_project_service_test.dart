@@ -85,7 +85,67 @@ void main() {
       );
       pendingResponse.complete(http.Response('{}', 200));
     });
+
+    test('external cancellation aborts the underlying request', () async {
+      final client = _AbortAwareClient();
+      final service = HttpProjectService(client: client, endpoint: endpoint);
+      final externalAbort = Completer<void>();
+
+      final load = service.loadProjects(abortTrigger: externalAbort.future);
+      externalAbort.complete();
+
+      await expectLater(load, throwsA(isA<TimeoutException>()));
+      expect(client.aborted, isTrue);
+      client.complete();
+    });
+
+    test('dispose aborts pending work and closes an owned client', () async {
+      final client = _AbortAwareClient();
+      final service = HttpProjectService(
+        client: client,
+        endpoint: endpoint,
+        ownsClient: true,
+      );
+
+      final load = service.loadProjects();
+      service.dispose();
+
+      await expectLater(load, throwsStateError);
+      expect(client.aborted, isTrue);
+      expect(client.closed, isTrue);
+      client.complete();
+      await expectLater(service.loadProjects(), throwsStateError);
+    });
   });
+}
+
+class _AbortAwareClient extends http.BaseClient {
+  final response = Completer<http.StreamedResponse>();
+  bool aborted = false;
+  bool closed = false;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    final abortTrigger = (request as http.AbortableRequest).abortTrigger;
+    abortTrigger?.then((_) => aborted = true);
+    return response.future;
+  }
+
+  void complete() {
+    if (response.isCompleted) return;
+    response.complete(
+      http.StreamedResponse(
+        Stream.value(utf8.encode('{"schemaVersion":2,"projects":[]}')),
+        200,
+      ),
+    );
+  }
+
+  @override
+  void close() {
+    closed = true;
+    super.close();
+  }
 }
 
 HttpProjectService _service(Uri endpoint, http.Client client) =>

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Technology labels are content, not links or interactive filters.
 class TechnologyTags extends StatelessWidget {
