@@ -142,7 +142,7 @@ class _ProjectCardState extends State<ProjectCard> {
 
   Widget desktopLayout(BuildContext context) {
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Expanded(
           child: Column(
