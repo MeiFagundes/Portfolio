@@ -164,7 +164,7 @@ void main() {
     final context = tester.element(find.text('Personal Projects'));
     expect(Localizations.localeOf(context), const Locale('en'));
     final strings = AppLocalizations.of(context);
-    expect(strings.appVersion(PortfolioContent.version), 'v1.7.0');
+    expect(strings.appVersion(PortfolioContent.version), 'v2.0.0');
     expect(ProjectLinkType.download.label(strings), 'Download');
     expect(ProjectLinkType.unknown.label(strings), isEmpty);
   });

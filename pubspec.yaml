@@ -1,7 +1,7 @@
 name: meifagundesdotcom
 description: Formada no CEFET-MG e Consultora de Software na Thoughtworks - Projetos pessoais
 publish_to: "none" # Remove this line if you wish to
-version: 1.7.0+1
+version: 2.0.0+1
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
