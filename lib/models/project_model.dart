@@ -1,6 +1,7 @@
 enum ProjectLinkType { launch, download, source, unknown }
 
 class ProjectModel {
+  final String id;
   final String title;
   final Map<String, ProjectDescription> descriptions;
   final List<String> technologies;
@@ -8,6 +9,7 @@ class ProjectModel {
   final List<ProjectLink> links;
 
   ProjectModel({
+    required this.id,
     required this.title,
     required Map<String, ProjectDescription> descriptions,
     required List<String> technologies,

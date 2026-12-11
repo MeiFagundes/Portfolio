@@ -116,6 +116,7 @@ void main() {
 }
 
 ProjectModel _project(List<String> technologies) => ProjectModel(
+  id: 'project',
   title: 'A project with a long descriptive title',
   descriptions: const {
     'pt': ProjectDescription(

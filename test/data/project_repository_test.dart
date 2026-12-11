@@ -22,6 +22,7 @@ void main() {
       final projects = await repository.loadProjects();
 
       expect(projects, hasLength(1));
+      expect(projects.single.id, 'Project-id');
       expect(projects.single.title, 'Project');
       expect(
         projects.single.descriptions['pt']!.concept,
@@ -78,6 +79,7 @@ void main() {
         'en': const ProjectDescription(concept: 'C', implementation: 'I'),
       };
       final project = ProjectModel(
+        id: 'project',
         title: 'Project',
         descriptions: descriptions,
         technologies: technologies,
@@ -186,6 +188,7 @@ Map<String, dynamic> _document({
 };
 
 ProjectModel _model(String title) => ProjectModel(
+  id: title.toLowerCase().replaceAll(' ', '-'),
   title: title,
   descriptions: const {
     'pt': ProjectDescription(concept: 'Concept', implementation: 'Build'),

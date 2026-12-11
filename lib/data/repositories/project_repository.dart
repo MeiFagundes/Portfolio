@@ -104,6 +104,7 @@ class DefaultProjectRepository implements ProjectRepository {
     _requiredUri(imageUrl, 'imageUrl');
 
     return ProjectModel(
+      id: _requiredString(document, 'id'),
       title: _requiredString(document, 'title'),
       descriptions: descriptions,
       technologies: technologies,
