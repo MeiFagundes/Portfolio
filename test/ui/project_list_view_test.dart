@@ -39,10 +39,9 @@ void main() {
       ValueKey(projects.last.id),
       skipOffstage: false,
     );
-    expect(
-      find.descendant(of: lastCard, matching: find.byType(Image)),
-      findsOneWidget,
-    );
+    final image = find.descendant(of: lastCard, matching: find.byType(Image));
+    expect(image, findsOneWidget);
+    expect(tester.getSize(image).height, lessThanOrEqualTo(200));
     expect(tester.takeException(), isNull);
   });
 

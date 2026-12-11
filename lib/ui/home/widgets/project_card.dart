@@ -133,7 +133,7 @@ class _ProjectCardState extends State<ProjectCard> {
       children: [
         textContent(context),
         const SizedBox(height: 15),
-        image,
+        SizedBox(height: 200, child: image),
         const SizedBox(height: 15),
         links(context),
       ],
