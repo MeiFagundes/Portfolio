@@ -4,8 +4,8 @@ publish_to: "none" # Remove this line if you wish to
 version: 1.7.0+1
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
-  flutter: ">=3.47.7"
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.2"
 
 dependencies:
   flutter:
@@ -18,9 +18,7 @@ dependencies:
   url_launcher: ^6.3.3
   http: ^1.6.0
   web: ^1.1.1
-  shared_preferences: ^2.5.6
-  cupertino_icons: ^2.0.0
-
+  material_ui: ^1.13.0
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
@@ -37,16 +35,10 @@ flutter:
   fonts:
     - family: OpenSans
       fonts:
-        - asset: assets/fonts/OpenSans-Light.ttf
-          weight: 300
         - asset: assets/fonts/OpenSans-Regular.ttf
           weight: 400
         - asset: assets/fonts/OpenSans-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/OpenSans-Bold.ttf
-          weight: 700
-        - asset: assets/fonts/OpenSans-ExtraBold.ttf
-          weight: 800
     - family: CustomIcons
       fonts:
         - asset: assets/fonts/CustomIcons.ttf

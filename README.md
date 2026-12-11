@@ -4,7 +4,7 @@ A personal portfolio built with Flutter. Project data lives in versioned JSON in
 
 ## Development
 
-Use Flutter **3.47.7 stable** with its bundled Dart **3.13.5**. CI pins the same Flutter version.
+Use Flutter **3.50.2 stable** with its bundled Dart **3.14.2**. CI pins the same Flutter version.
 
 ```sh
 flutter pub get --enforce-lockfile
