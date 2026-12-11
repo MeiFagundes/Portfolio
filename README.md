@@ -22,7 +22,7 @@ The local app uses the production content endpoint by default. To try another en
 
 Edit [`content/v2/projects.json`](content/v2/projects.json) to update project descriptions and technology labels. The JSON contract uses `schemaVersion: 2`; each entry contains `id`, integer `priority`, `title`, `descriptions`, `technologies`, `imageUrl`, and `links`. Descriptions contain Portuguese (`pt`) and English (`en`) versions, each with `concept` and `implementation` paragraphs. Technology labels are non-empty strings and must be unique within a project, ignoring case. Link types are `launch`, `download`, or `source`. Run `python3 scripts/validate_content.py` before opening a pull request.
 
-The original v1 content remains available for older clients and rollback. Validation checks both contracts and ensures that project IDs, priorities, titles, image URLs, and links agree. The app loads v2 JSON from Firebase Hosting over HTTP. Responses are cached for up to 60 seconds. A home-screen session loads once and retries on request failure. App-owned text stays in ARB files.
+The original v1 content remains available for older clients and rollback. Validation checks both contracts and ensures that project IDs, priorities, titles, image URLs, and links agree. The app loads v2 JSON from Firebase Hosting over HTTP. Responses are cached for up to 60 seconds. A home-screen session starts loading when its route first becomes active, loads once on success, and retries on request failure. App-owned text stays in ARB files.
 
 ## Web hosting and publishing
 
@@ -38,7 +38,7 @@ For CI and deployment, create a public GitHub Actions **repository variable** na
 
 ## Architecture
 
-The app follows a lean MVVM structure based on [Flutter's architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations). Views render state and forward user actions; view models own loading, retries, and lifecycle-safe updates. Repositories map validated service data into immutable, plain Dart models. HTTP content and URL launching are injected services that isolate platform interactions.
+The app follows a lean MVVM structure based on [Flutter's architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations). Views render state and forward user actions; view models own loading, retries, and lifecycle-safe updates. Repositories map validated service data into immutable, plain Dart models. HTTP content and URL launching are injected services that isolate platform interactions. Route activation creates the home session, owned HTTP requests are cancelled on timeout or disposal, and the project list uses lazy slivers to avoid building offscreen cards.
 
 | Directory | Responsibility |
 | --- | --- |
