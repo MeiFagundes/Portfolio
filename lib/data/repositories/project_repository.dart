@@ -2,7 +2,7 @@ import 'package:meifagundesdotcom/data/services/project_service.dart';
 import 'package:meifagundesdotcom/models/project_model.dart';
 
 abstract interface class ProjectRepository {
-  Future<List<ProjectModel>> loadProjects();
+  Future<List<ProjectModel>> loadProjects({Future<void>? abortTrigger});
 }
 
 class DefaultProjectRepository implements ProjectRepository {
@@ -11,8 +11,8 @@ class DefaultProjectRepository implements ProjectRepository {
   DefaultProjectRepository(this._service);
 
   @override
-  Future<List<ProjectModel>> loadProjects() async {
-    final documents = await _service.loadProjects();
+  Future<List<ProjectModel>> loadProjects({Future<void>? abortTrigger}) async {
+    final documents = await _service.loadProjects(abortTrigger: abortTrigger);
     final ids = <String>{};
     for (final document in documents) {
       final id = _requiredString(document, 'id');

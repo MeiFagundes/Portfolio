@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../data/repositories/project_repository.dart';
@@ -14,6 +16,7 @@ class HomeViewModel extends ChangeNotifier {
   ProjectLoadStatus _status = ProjectLoadStatus.initial;
   List<ProjectModel> _projects = const [];
   Future<void>? _pendingLoad;
+  final _abort = Completer<void>();
   bool _disposed = false;
 
   ProjectLoadStatus get status => _status;
@@ -36,7 +39,7 @@ class HomeViewModel extends ChangeNotifier {
     notifyListeners();
     try {
       final projects = await Future<List<ProjectModel>>.sync(
-        _repository.loadProjects,
+        () => _repository.loadProjects(abortTrigger: _abort.future),
       );
       if (_disposed) return;
       _projects = List.unmodifiable(projects);
@@ -55,6 +58,7 @@ class HomeViewModel extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (!_abort.isCompleted) _abort.complete();
     super.dispose();
   }
 }

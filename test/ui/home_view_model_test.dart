@@ -58,21 +58,27 @@ void main() {
     },
   );
 
-  test('Disposing while loading prevents late state notifications', () async {
-    final pending = Completer<List<ProjectModel>>();
-    final model = HomeViewModel(
-      repository: FakeProjectRepository(() => pending.future),
-      linkLauncher: FakeLinkLauncher(),
-    );
-    var notifications = 0;
-    model.addListener(() => notifications++);
-    final load = model.loadProjects();
-    model.dispose();
-    pending.completeError(StateError('offline'));
-    await load;
-    expect(notifications, 1);
-    await model.loadProjects();
-  });
+  test(
+    'Disposing while loading aborts the request and prevents late state',
+    () async {
+      final pending = Completer<List<ProjectModel>>();
+      final repository = FakeProjectRepository(() => pending.future);
+      final model = HomeViewModel(
+        repository: repository,
+        linkLauncher: FakeLinkLauncher(),
+      );
+      var notifications = 0;
+      model.addListener(() => notifications++);
+      final load = model.loadProjects();
+      final abortTrigger = repository.lastAbortTrigger!;
+      model.dispose();
+      await expectLater(abortTrigger, completes);
+      pending.completeError(StateError('offline'));
+      await load;
+      expect(notifications, 1);
+      await model.loadProjects();
+    },
+  );
 
   test('Link action delegates the exact destination and result', () async {
     final launcher = FakeLinkLauncher()..result = false;

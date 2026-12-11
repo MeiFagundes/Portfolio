@@ -205,7 +205,9 @@ class FakeProjectService implements ProjectService {
   final Object? error;
 
   @override
-  Future<List<Map<String, dynamic>>> loadProjects() {
+  Future<List<Map<String, dynamic>>> loadProjects({
+    Future<void>? abortTrigger,
+  }) {
     final error = this.error;
     if (error != null) return Future.error(error);
     return Future.value(documents);
