@@ -12,45 +12,68 @@ class Home extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: viewModel,
-      builder: (context, child) => Scaffold(
-        body: SafeArea(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              return constraints.maxWidth >= 1160 &&
-                      constraints.maxHeight >= 700 &&
-                      MediaQuery.textScalerOf(context).scale(1) <= 1.2
-                  ? desktopLayout(context)
-                  : mobileLayout(context);
-            },
-          ),
+    return Scaffold(
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            return constraints.maxWidth >= 1160 &&
+                    constraints.maxHeight >= 700 &&
+                    MediaQuery.textScalerOf(context).scale(1) <= 1.2
+                ? desktopLayout(context)
+                : mobileLayout(context);
+          },
         ),
       ),
     );
   }
 
   Widget mobileLayout(BuildContext context) {
-    return SingleChildScrollView(
-      child: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 800),
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Center(
-              child: Column(
-                children: [
-                  Profile(onOpenLink: viewModel.openLink),
-                  const Divider(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final contentWidth = constraints.maxWidth < 800
+            ? constraints.maxWidth
+            : 800.0;
+        final horizontalPadding =
+            (constraints.maxWidth - contentWidth) / 2 + 20;
+        return CustomScrollView(
+          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(
+                horizontalPadding,
+                20,
+                horizontalPadding,
+                20,
+              ),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: Column(
+                        children: [
+                          Profile(onOpenLink: viewModel.openLink),
+                          const Divider(),
+                        ],
+                      ),
+                    ),
+                  ),
                   projectList,
-                  sourceButton(context),
-                  versionNumber(context),
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: Column(
+                        children: [
+                          sourceButton(context),
+                          versionNumber(context),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          ),
-        ),
-      ),
+          ],
+        );
+      },
     );
   }
 
@@ -80,7 +103,10 @@ class Home extends StatelessWidget {
             SizedBox(width: PaddingSizes.homePadding),
             Expanded(
               flex: 10,
-              child: SingleChildScrollView(child: projectList),
+              child: CustomScrollView(
+                scrollCacheExtent: const ScrollCacheExtent.pixels(600),
+                slivers: [projectList],
+              ),
             ),
           ],
         ),
@@ -118,5 +144,8 @@ class Home extends StatelessWidget {
     );
   }
 
-  Widget get projectList => ProjectListView(viewModel: viewModel);
+  Widget get projectList => ListenableBuilder(
+    listenable: viewModel,
+    builder: (context, child) => ProjectListView(viewModel: viewModel),
+  );
 }

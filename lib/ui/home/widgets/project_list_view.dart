@@ -8,6 +8,7 @@ import 'project_card.dart';
 /// Rendering only: data loading and retries belong to the home view model.
 class ProjectListView extends StatelessWidget {
   const ProjectListView({super.key, required this.viewModel});
+
   final HomeViewModel viewModel;
 
   @override
@@ -17,39 +18,53 @@ class ProjectListView extends StatelessWidget {
     switch (viewModel.status) {
       case ProjectLoadStatus.initial:
       case ProjectLoadStatus.loading:
-        content = const Center(
-          child: SizedBox(
-            width: 50,
-            height: 50,
-            child: CircularProgressIndicator(),
+        content = const SliverToBoxAdapter(
+          child: Center(
+            child: SizedBox(
+              width: 50,
+              height: 50,
+              child: CircularProgressIndicator(),
+            ),
           ),
         );
       case ProjectLoadStatus.error:
-        content = Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(strings.projectsLoadError),
-            TextButton(onPressed: viewModel.retry, child: Text(strings.retry)),
-          ],
+        content = SliverToBoxAdapter(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(strings.projectsLoadError),
+              TextButton(
+                onPressed: viewModel.retry,
+                child: Text(strings.retry),
+              ),
+            ],
+          ),
         );
       case ProjectLoadStatus.ready:
         content = viewModel.projects.isEmpty
-            ? Text(strings.noProjects)
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  for (final project in viewModel.projects)
-                    ProjectCard(project, onOpenLink: viewModel.openLink),
-                ],
+            ? SliverToBoxAdapter(child: Center(child: Text(strings.noProjects)))
+            : SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final project = viewModel.projects[index];
+                  return ProjectCard(
+                    project,
+                    key: ValueKey(project.id),
+                    onOpenLink: viewModel.openLink,
+                  );
+                }, childCount: viewModel.projects.length),
               );
     }
-    return Padding(
+    return SliverPadding(
       padding: const EdgeInsets.symmetric(vertical: 30),
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 20),
-            child: Text(strings.personalProjects, style: TextStyles.title),
+      sliver: SliverMainAxisGroup(
+        slivers: [
+          SliverToBoxAdapter(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: Text(strings.personalProjects, style: TextStyles.title),
+              ),
+            ),
           ),
           content,
         ],

@@ -6,14 +6,27 @@ import 'package:meifagundesdotcom/ui/home/widgets/project_link_presentation.dart
 
 import 'technology_tags.dart';
 
-class ProjectCard extends StatelessWidget {
+class ProjectCard extends StatefulWidget {
+  const ProjectCard(this.project, {super.key, required this.onOpenLink});
+
   final ProjectModel project;
   final Future<bool> Function(String) onOpenLink;
 
-  const ProjectCard(this.project, {super.key, required this.onOpenLink});
+  @override
+  State<ProjectCard> createState() => _ProjectCardState();
+}
+
+class _ProjectCardState extends State<ProjectCard>
+    with AutomaticKeepAliveClientMixin {
+  ProjectModel get project => widget.project;
+  Future<bool> Function(String) get onOpenLink => widget.onOpenLink;
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 20),
       child: Card(
