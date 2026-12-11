@@ -152,6 +152,26 @@ void main() {
       },
     );
 
+    test('rejects extra project and link fields in v2 documents', () async {
+      for (final document in [
+        _document()..['unexpected'] = true,
+        _document(
+          links: [
+            {
+              'type': 'launch',
+              'url': 'https://example.com',
+              'unexpected': true,
+            },
+          ],
+        ),
+      ]) {
+        final repository = DefaultProjectRepository(
+          FakeProjectService([document]),
+        );
+        await expectLater(repository.loadProjects(), throwsFormatException);
+      }
+    });
+
     test('propagates service failures', () async {
       final error = StateError('service unavailable');
       final repository = DefaultProjectRepository(

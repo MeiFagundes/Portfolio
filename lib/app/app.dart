@@ -54,12 +54,9 @@ class _PortfolioAppState extends State<PortfolioApp> {
   );
 
   bool _isWatchRoute(String? routeName) {
-    if (routeName == null) return false;
-    final normalized = routeName == '/'
-        ? routeName
-        : routeName.replaceFirst(RegExp(r'/+$'), '');
-    if (normalized == '/watch') return true;
-    return normalized == '/' &&
+    final path = portfolioRoutePath(routeName);
+    if (path == '/watch') return true;
+    return path == '/' &&
         (widget.hostname ?? Uri.base.host) == PortfolioContent.watchHost;
   }
 }

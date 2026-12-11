@@ -6,6 +6,16 @@ abstract interface class ProjectRepository {
 }
 
 class DefaultProjectRepository implements ProjectRepository {
+  static const _projectFields = {
+    'id',
+    'priority',
+    'title',
+    'descriptions',
+    'technologies',
+    'imageUrl',
+    'links',
+  };
+
   final ProjectService _service;
 
   DefaultProjectRepository(this._service);
@@ -34,6 +44,11 @@ class DefaultProjectRepository implements ProjectRepository {
   }
 
   ProjectModel _projectFromDocument(Map<String, dynamic> document) {
+    if (document.length != _projectFields.length ||
+        !_projectFields.every(document.containsKey)) {
+      throw const FormatException('Unexpected fields in a v2 project.');
+    }
+
     final rawDescriptions = document['descriptions'];
     if (rawDescriptions is! Map ||
         rawDescriptions.length != 2 ||
@@ -86,8 +101,13 @@ class DefaultProjectRepository implements ProjectRepository {
     final links = <ProjectLink>[];
     for (var index = 0; index < rawLinks.length; index++) {
       final rawLink = rawLinks[index];
-      if (rawLink is! Map) {
-        throw FormatException('Project link at index $index must be a map.');
+      if (rawLink is! Map ||
+          rawLink.length != 2 ||
+          !rawLink.containsKey('type') ||
+          !rawLink.containsKey('url')) {
+        throw FormatException(
+          'Project link at index $index must contain only type and URL.',
+        );
       }
 
       final rawType = _requiredString(rawLink, 'type');

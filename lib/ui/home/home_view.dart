@@ -28,52 +28,24 @@ class Home extends StatelessWidget {
   }
 
   Widget mobileLayout(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final contentWidth = constraints.maxWidth < 800
-            ? constraints.maxWidth
-            : 800.0;
-        final horizontalPadding =
-            (constraints.maxWidth - contentWidth) / 2 + 20;
-        return CustomScrollView(
-          scrollCacheExtent: const ScrollCacheExtent.pixels(600),
-          slivers: [
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(
-                horizontalPadding,
-                20,
-                horizontalPadding,
-                20,
-              ),
-              sliver: SliverMainAxisGroup(
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Center(
-                      child: Column(
-                        children: [
-                          Profile(onOpenLink: viewModel.openLink),
-                          const Divider(),
-                        ],
-                      ),
-                    ),
-                  ),
-                  projectList,
-                  SliverToBoxAdapter(
-                    child: Center(
-                      child: Column(
-                        children: [
-                          sourceButton(context),
-                          versionNumber(context),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+    return SingleChildScrollView(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                Profile(onOpenLink: viewModel.openLink),
+                const Divider(),
+                projectList,
+                sourceButton(context),
+                versionNumber(context),
+              ],
             ),
-          ],
-        );
-      },
+          ),
+        ),
+      ),
     );
   }
 
@@ -103,10 +75,7 @@ class Home extends StatelessWidget {
             SizedBox(width: PaddingSizes.homePadding),
             Expanded(
               flex: 10,
-              child: CustomScrollView(
-                scrollCacheExtent: const ScrollCacheExtent.pixels(600),
-                slivers: [projectList],
-              ),
+              child: SingleChildScrollView(child: projectList),
             ),
           ],
         ),
@@ -118,13 +87,15 @@ class Home extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          AppLocalizations.of(context).builtWith,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            color: Colors.grey,
-            letterSpacing: 0.7,
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context).builtWith,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: Colors.grey,
+              letterSpacing: 0.7,
+            ),
           ),
         ),
         const FlutterLogo(size: 58, style: FlutterLogoStyle.horizontal),

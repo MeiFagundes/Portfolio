@@ -56,6 +56,14 @@
   "@viewSource": {
     "description": "Rótulo do link para ver o código-fonte de um projeto."
   },
+  "projectActionLabel": "{action}: {project}",
+  "@projectActionLabel": {
+    "description": "Nome acessível que distingue a mesma ação em projetos diferentes.",
+    "placeholders": {
+      "action": { "type": "String" },
+      "project": { "type": "String" }
+    }
+  },
   "email": "E-mail",
   "@email": {
     "description": "Rótulo do contato por e-mail."

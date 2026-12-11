@@ -56,6 +56,14 @@
   "@viewSource": {
     "description": "Label for the link to view project source code."
   },
+  "projectActionLabel": "{action}: {project}",
+  "@projectActionLabel": {
+    "description": "Accessible name distinguishing the same action on different projects.",
+    "placeholders": {
+      "action": { "type": "String" },
+      "project": { "type": "String" }
+    }
+  },
   "email": "Email",
   "@email": {
     "description": "Label for the email contact."

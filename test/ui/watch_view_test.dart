@@ -110,6 +110,54 @@ void main() {
     expect(repository.calls, 1);
   });
 
+  for (final route in ['/watch?ref=test', '/watch/?next=/projects/']) {
+    testWidgets('$route preserves Watch and its single Back step', (
+      tester,
+    ) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = route;
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final repository = FakeProjectRepository(() async => []);
+      await tester.pumpWidget(
+        PortfolioBootstrap(
+          initialize: () async => fakeDependencies(repository),
+          locale: const Locale('en'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Stream unavailable'), findsOneWidget);
+      expect(
+        ModalRoute.of(tester.element(find.byType(WatchView)))?.settings.name,
+        route,
+      );
+      expect(repository.calls, 0);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(WatchView), findsNothing);
+      expect(repository.calls, 1);
+    });
+  }
+
+  testWidgets('a query on the live root does not add a Back route', (
+    tester,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = '/?ref=test';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    final repository = FakeProjectRepository(() async => []);
+    await tester.pumpWidget(
+      PortfolioApp(
+        dependencies: fakeDependencies(repository),
+        hostname: PortfolioContent.watchHost,
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Stream unavailable'), findsOneWidget);
+    expect(find.byType(BackButton), findsNothing);
+    expect(repository.calls, 0);
+  });
+
   testWidgets(
     'watch redirects once and offers a button if the page stays open',
     (tester) async {

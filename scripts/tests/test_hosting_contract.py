@@ -17,7 +17,17 @@ CONFIG = json.loads((ROOT / "firebase.json").read_text(encoding="utf-8"))
 TARGETS = {site["target"]: site for site in CONFIG["hosting"]}
 APP = TARGETS["app"]
 REVALIDATE = "no-cache, max-age=0, must-revalidate"
-APP_EXECUTABLES = ("main.dart.js", "main.dart.mjs", "main.dart.wasm", "flutter_bootstrap.js")
+APP_EXECUTABLES = (
+    "/main.dart.js",
+    "/main.dart.mjs",
+    "/main.dart.wasm",
+    "/flutter_bootstrap.js",
+    "/flutter.js",
+    "/flutter_service_worker.js",
+    "/canvaskit/skwasm.js",
+    "/canvaskit/skwasm.wasm",
+    "/canvaskit/chromium/canvaskit.wasm",
+)
 DEMO_ROUTES = ("pokedex", "my-quimica-lab", "phaser-poc", "polaris-ai")
 CONTENT_HEADERS = {
     "Access-Control-Allow-Origin": "*",
@@ -51,7 +61,10 @@ def _translate(pattern):
     """Translate a Firebase Hosting glob into an anchored regular expression."""
     parts, index = [], 0
     while index < len(pattern):
-        if pattern.startswith("**", index):
+        if pattern.startswith("**/", index):
+            parts.append("(?:.*/)?")
+            index += 3
+        elif pattern.startswith("**", index):
             parts.append(".*")
             index += 2
         elif pattern[index] == "*":
@@ -110,17 +123,17 @@ class AppDeliveryTest(unittest.TestCase):
         self.assertEqual(len(rewrites), 1)
         self.assertEqual(rewrites[0]["destination"], "/index.html")
 
-    def test_spa_fallback_excludes_only_root_app_executables(self):
+    def test_spa_fallback_excludes_app_executables(self):
         source = APP["rewrites"][0]["source"]
         self.assertTrue(source.startswith("!"), source)
-        self.assertNotIn("**", source)
         fallback = Glob(source)
-        for executable in APP_EXECUTABLES:
-            with self.subTest(executable=executable):
-                self.assertFalse(fallback.matches(f"/{executable}"))
-        for other in ("version.json", "manifest.json", "flutter_service_worker.js"):
-            with self.subTest(asset=other):
-                self.assertTrue(fallback.matches(f"/{other}"))
+        for path in APP_EXECUTABLES:
+            with self.subTest(path=path):
+                self.assertFalse(fallback.matches(path))
+        for path in ("/version.json", "/manifest.json", "/pokedex/main.dart.js",
+                     "/pokedex/flutter_service_worker.js"):
+            with self.subTest(path=path):
+                self.assertTrue(fallback.matches(path))
 
     def test_spa_fallback_keeps_document_and_demo_routes(self):
         fallback = Glob(APP["rewrites"][0]["source"])

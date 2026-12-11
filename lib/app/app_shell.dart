@@ -25,28 +25,39 @@ class PortfolioAppShell extends StatelessWidget {
         AppLocale.resolve(locales),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    initialRoute: _normalizeInitialRoute(initialRoute),
+    initialRoute: initialRoute,
     onGenerateInitialRoutes: _generateInitialRoutes,
     onGenerateRoute: onGenerateRoute,
   );
 
   List<Route<dynamic>> _generateInitialRoutes(String route) {
-    final normalized = _normalizeInitialRoute(route) ?? route;
-    final names = <String>['/'];
-    if (normalized != '/' && normalized.startsWith('/')) {
-      var name = '';
-      for (final part in normalized.substring(1).split('/')) {
-        name += '/$part';
-        names.add(name);
-      }
+    final path = portfolioRoutePath(route);
+    if (path == null || path == '/') {
+      return [
+        ?onGenerateRoute(RouteSettings(name: path == null ? '/' : route)),
+      ];
     }
+
+    final names = <String>['/'];
+    var name = '';
+    for (final part in path.substring(1).split('/')) {
+      name += '/$part';
+      names.add(name);
+    }
+    // Match by path but keep the browser's original URL on the active route.
+    names[names.length - 1] = route;
     return [
       for (final name in names) ?onGenerateRoute(RouteSettings(name: name)),
     ];
   }
+}
 
-  String? _normalizeInitialRoute(String? route) {
-    if (route == null || route == '/' || !route.endsWith('/')) return route;
-    return route.replaceFirst(RegExp(r'/+$'), '');
-  }
+final _trailingSlashes = RegExp(r'/+$');
+
+String? portfolioRoutePath(String? name) {
+  if (name == null) return null;
+  final path = Uri.tryParse(name)?.path;
+  if (path == null || !path.startsWith('/')) return null;
+  final trimmed = path.replaceFirst(_trailingSlashes, '');
+  return trimmed.isEmpty ? '/' : trimmed;
 }

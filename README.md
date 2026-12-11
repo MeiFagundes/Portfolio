@@ -38,7 +38,7 @@ For CI and deployment, create a public GitHub Actions **repository variable** na
 
 ## Architecture
 
-The app follows a lean MVVM structure based on [Flutter's architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations). Views render state and forward user actions; view models own loading, retries, and lifecycle-safe updates. Repositories map validated service data into immutable, plain Dart models. HTTP content and URL launching are injected services that isolate platform interactions. Route activation creates the home session, owned HTTP requests are cancelled on timeout or disposal, and the project list uses lazy slivers to avoid building offscreen cards.
+The app follows a lean MVVM structure based on [Flutter's architecture recommendations](https://docs.flutter.dev/app-architecture/recommendations). Views render state and forward user actions; view models own loading, retries, and lifecycle-safe updates. Repositories map validated service data into immutable, plain Dart models. HTTP content and URL launching are injected services that isolate platform interactions. Route activation creates the home session, owned HTTP requests are cancelled on timeout or disposal, and the project list defers offscreen images while keeping card text and actions in the keyboard traversal order.
 
 | Directory | Responsibility |
 | --- | --- |
