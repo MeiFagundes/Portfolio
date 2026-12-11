@@ -42,10 +42,10 @@ void main() {
     tester.platformDispatcher.defaultRouteNameTestValue = '/watch';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
 
+    final repository = FakeProjectRepository(() async => []);
     await tester.pumpWidget(
       PortfolioBootstrap(
-        initialize: () async =>
-            fakeDependencies(FakeProjectRepository(() async => [])),
+        initialize: () async => fakeDependencies(repository),
         locale: const Locale('en'),
       ),
     );
@@ -54,6 +54,60 @@ void main() {
     expect(find.byType(WatchView), findsOneWidget);
     expect(find.text('Stream unavailable'), findsOneWidget);
     expect(find.text('Open stream'), findsNothing);
+    expect(repository.calls, 0);
+
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(WatchView), findsNothing);
+    await tester.scrollUntilVisible(find.text('Personal Projects'), 160);
+    expect(find.text('Personal Projects'), findsOneWidget);
+    expect(repository.calls, 1);
+  });
+
+  testWidgets('an unmatched path keeps the existing Home fallback', (
+    tester,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = '/projects';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    final repository = FakeProjectRepository(() async => []);
+    await tester.pumpWidget(
+      PortfolioBootstrap(
+        initialize: () async => fakeDependencies(repository),
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WatchView), findsNothing);
+    await tester.scrollUntilVisible(find.text('Personal Projects'), 160);
+    expect(find.text('Personal Projects'), findsOneWidget);
+    expect(repository.calls, 1);
+  });
+
+  testWidgets('/watch/ also resolves to Watch without loading Home', (
+    tester,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = '/watch/';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+    final repository = FakeProjectRepository(() async => []);
+    await tester.pumpWidget(
+      PortfolioBootstrap(
+        initialize: () async => fakeDependencies(repository),
+        locale: const Locale('en'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(WatchView), findsOneWidget);
+    expect(find.text('Stream unavailable'), findsOneWidget);
+    expect(repository.calls, 0);
+
+    expect(find.byType(BackButton), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(WatchView), findsNothing);
+    expect(repository.calls, 1);
   });
 
   testWidgets(
@@ -85,9 +139,8 @@ void main() {
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    final dependencies = fakeDependencies(
-      FakeProjectRepository(() async => []),
-    );
+    final repository = FakeProjectRepository(() async => []);
+    final dependencies = fakeDependencies(repository);
 
     await tester.pumpWidget(
       PortfolioApp(
@@ -101,6 +154,8 @@ void main() {
     expect(find.byType(WatchView), findsOneWidget);
     expect(find.text('Stream unavailable'), findsOneWidget);
     expect(find.text('Personal Projects'), findsNothing);
+    expect(find.byType(BackButton), findsNothing);
+    expect(repository.calls, 0);
 
     await tester.pumpWidget(
       PortfolioApp(
@@ -112,7 +167,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(WatchView), findsNothing);
+    await tester.scrollUntilVisible(find.text('Personal Projects'), 160);
     expect(find.text('Personal Projects'), findsOneWidget);
+    expect(repository.calls, 1);
     expect(tester.takeException(), isNull);
   });
 }

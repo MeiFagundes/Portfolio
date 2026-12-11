@@ -39,6 +39,7 @@ void main() {
     await tester.ensureVisible(find.text('Tentar novamente'));
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Projetos Pessoais'));
     expect(find.text('Projetos Pessoais'), findsOneWidget);
     expect(calls, 2);
   });
@@ -59,11 +60,20 @@ void main() {
       PortfolioBootstrap(initialize: () async => dependencies),
     );
     await tester.pumpAndSettle();
-    pending.complete(fakeDependencies(oldRepository));
+    var oldDependenciesDisposed = false;
+    pending.complete(
+      fakeDependencies(
+        oldRepository,
+        null,
+        () => oldDependenciesDisposed = true,
+      ),
+    );
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Projetos Pessoais'));
     expect(find.text('Projetos Pessoais'), findsOneWidget);
     expect(newRepository.calls, 1);
     expect(oldRepository.calls, 0);
+    expect(oldDependenciesDisposed, isTrue);
     expect(tester.takeException(), isNull);
   });
 
@@ -82,15 +92,16 @@ void main() {
       PortfolioApp(dependencies: fakeDependencies(repository)),
     );
     await tester.pump();
+    await reveal(tester, find.byType(CircularProgressIndicator));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     pending.completeError(StateError('offline'));
     await tester.pumpAndSettle();
     expect(find.text('Não foi possível carregar os projetos.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Tentar novamente'));
+    await reveal(tester, find.text('Tentar novamente'));
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();
     expect(find.text('Não foi possível carregar os projetos.'), findsOneWidget);
-    await tester.ensureVisible(find.text('Tentar novamente'));
+    await reveal(tester, find.text('Tentar novamente'));
     await tester.tap(find.text('Tentar novamente'));
     await tester.pumpAndSettle();
     expect(find.text('Nenhum projeto disponível no momento.'), findsOneWidget);
@@ -147,6 +158,7 @@ void main() {
       PortfolioApp(dependencies: dependencies, locale: const Locale('en')),
     );
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Personal Projects'));
     expect(find.text('Personal Projects'), findsOneWidget);
     expect(repository.calls, 1);
     final context = tester.element(find.text('Personal Projects'));
@@ -167,7 +179,7 @@ void main() {
       );
       await tester.pumpWidget(PortfolioApp(dependencies: dependencies));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('GitHub'));
+      await reveal(tester, find.text('GitHub'));
       await tester.tap(find.text('GitHub'));
       await tester.pumpAndSettle();
       expect(links.lastUri, PortfolioContent.githubUrl);
@@ -196,6 +208,70 @@ void main() {
     expect(second.calls, 1);
   });
 
+  testWidgets('home preserves width, height and text-scale breakpoints', (
+    tester,
+  ) async {
+    final dependencies = fakeDependencies(
+      FakeProjectRepository(() async => []),
+    );
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(PortfolioApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    for (final (size, scrollables) in [
+      (const Size(1160, 700), 2),
+      (const Size(1159, 700), 1),
+      (const Size(1160, 699), 1),
+      (const Size(1160, 700), 2),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpAndSettle();
+      expect(find.byType(Scrollable), findsNWidgets(scrollables));
+    }
+
+    tester.platformDispatcher.textScaleFactorTestValue = 1.21;
+    await tester.pumpAndSettle();
+    expect(find.byType(Scrollable), findsOneWidget);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.2;
+    await tester.pumpAndSettle();
+    expect(find.byType(Scrollable), findsNWidgets(2));
+  });
+
+  testWidgets('Replacing a ready bootstrap disposes dependencies once', (
+    tester,
+  ) async {
+    var disposals = 0;
+    final first = fakeDependencies(
+      FakeProjectRepository(() async => []),
+      null,
+      () => disposals++,
+    );
+    final second = fakeDependencies(FakeProjectRepository(() async => []));
+    await tester.pumpWidget(PortfolioBootstrap(initialize: () async => first));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(PortfolioBootstrap(initialize: () async => second));
+    await tester.pumpAndSettle();
+    expect(disposals, 1);
+  });
+
+  testWidgets('Disposing the app releases its dependencies', (tester) async {
+    var disposals = 0;
+    final dependencies = fakeDependencies(
+      FakeProjectRepository(() async => []),
+      null,
+      () => disposals++,
+    );
+    await tester.pumpWidget(PortfolioApp(dependencies: dependencies));
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(disposals, 1);
+  });
+
   testWidgets('language is automatic and the selector is hidden', (
     tester,
   ) async {
@@ -206,6 +282,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await reveal(tester, find.text('Personal Projects'));
     expect(find.text('Personal Projects'), findsOneWidget);
     expect(find.byType(DropdownButton<String>), findsNothing);
   });
@@ -222,10 +299,20 @@ void main() {
       );
       await tester.pumpWidget(PortfolioApp(dependencies: dependencies));
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Personal Projects'));
       expect(find.text('Personal Projects'), findsOneWidget);
       tester.platformDispatcher.localesTestValue = [const Locale('fr')];
       await tester.pumpAndSettle();
+      await reveal(tester, find.text('Projetos Pessoais'));
       expect(find.text('Projetos Pessoais'), findsOneWidget);
     },
+  );
+}
+
+Future<void> reveal(WidgetTester tester, Finder finder) {
+  return tester.scrollUntilVisible(
+    finder,
+    160,
+    scrollable: find.byType(Scrollable).last,
   );
 }
