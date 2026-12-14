@@ -2,76 +2,119 @@
   "schemaVersion": 1,
   "projects": [
     {
-      "id": "Pokedex-Flutter",
+      "id": "Portfolio",
       "priority": 0,
-      "title": "Pokedex",
-      "description": "Pokedex App built with Flutter using the PokeAPI (Web, Android, iOS, Windows)",
+      "title": "meifagundes.com",
+      "description": "Portfólio bilíngue que permite publicar novos projetos sem recompilar o site. O ViewModel recebe o repositório por injeção de dependência e reutiliza a requisição em curso. Testes unitários e de widgets cobrem falhas de rede e layouts com texto ampliado.",
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/web/icons/ms-icon-310x310.png",
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/Portfolio"
+        }
+      ]
+    },
+    {
+      "id": "Pokedex-Flutter",
+      "priority": 1,
+      "title": "Pokédex",
+      "description": "Catálogo responsivo com os tipos, a altura e o peso dos primeiros 898 Pokémon. Ao fim da lista, o controlador pede ao repositório até 20 novos itens. Ele usa o total já carregado como offset e evita chamadas simultâneas para a mesma página.",
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Pokedex/main/assets/images/readme-screenshot.png",
       "links": [
-        { "type": "launch", "url": "https://meifagundes.com/pokedex/" },
-        { "type": "source", "url": "https://github.com/MeiFagundes/Pokedex" }
+        {
+          "type": "launch",
+          "url": "https://meifagundes.com/pokedex/"
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/Pokedex"
+        }
       ]
     },
     {
-      "id": "Starlight",
-      "priority": 1,
-      "title": "StarlightAI",
-      "description": "Biblioteca de Natural Language Processing (NLP) from scratch que incorpora Machine Learning através da framework ML.NET. O projeto já possui o seu próprio dataset, totalmente aberto e customizável, para treinamento da IA.",
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Starlight.jpg",
-      "links": [
-        { "type": "source", "url": "https://github.com/MeiFagundes/StarlightAI" }
-      ]
-    },
-    {
-      "id": "PolarisAI",
+      "id": "MeiScoopBucket",
       "priority": 2,
-      "title": "PolarisAI",
-      "description": "Biblioteca/RESTful API de processamento de requisições e Assistente Pessoal. Foi desenvolvida usando as funções cognitivas do projeto Starlight. A API pode ser testada através do cliente web disponível no link abaixo.",
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/PolarisAI.png",
+      "title": "Mei's Scoop Bucket",
+      "description": "Coleção de pacotes para instalar e atualizar aplicativos no Windows. A automação valida os manifestos e testa as atualizações. Antes de atualizar o mVolt+, um script usa hashes SHA-256 para verificar a integridade dos backups de perfis e evitar duplicatas.",
+      "imageUrl": "https://raw.githubusercontent.com/ScoopInstaller/scoopinstaller.github.io/main/public/social-card.png",
       "links": [
-        { "type": "launch", "url": "https://meifagundes.com/polaris-ai/" },
-        { "type": "source", "url": "https://github.com/MeiFagundes/PolarisAI" }
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/MeiScoopBucket"
+        }
       ]
     },
     {
       "id": "MyQuimicaLab",
       "priority": 3,
       "title": "MyQuimicaLab",
-      "description": "Projeto de Iniciação Científica em colaboração com o CEFET-MG. Tem como objetivo ensinar química orgânica através da experiência lúdica e descontraída de um jogo. Desenvolvido em JavaScript através da Game Engine Phaser.",
+      "description": "Jogo de química orgânica que desenvolvi com o CEFET-MG na iniciação científica. Cada tipo de questão usa um atributo da molécula, como o grupo funcional. O gerador sorteia três respostas incorretas sem repetição e embaralha as quatro opções.",
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/MyQuimicaLab.jpg",
       "links": [
-        { "type": "launch", "url": "https://meifagundes.com/my-quimica-lab/" },
-        { "type": "source", "url": "https://github.com/MyQuimicaLab/MyQuimicaLab.github.io" }
+        {
+          "type": "launch",
+          "url": "https://meifagundes.com/my-quimica-lab/"
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MyQuimicaLab/MyQuimicaLab.github.io"
+        }
       ]
     },
     {
-      "id": "ListDeclutteringTool",
+      "id": "PolarisAI",
       "priority": 4,
-      "title": "ListDeclutteringTool",
-      "description": "Aplicação para limpar, formatar e organizar listas de conteúdo. Facilita principalmente a formatação de dados obtidos da web para usos diversos. Construído em WPF para Windows.",
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/ListDeclutteringTool.jpg",
+      "title": "PolarisAI",
+      "description": "Protótipo de assistente pessoal com clientes para Android e web. A API usa reflexão para chamar o método associado à intenção identificada pelo StarlightAI. Em pedidos de alarme, o assistente confirma o horário ou pergunta qual usar.",
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/PolarisAI.png",
       "links": [
-        { "type": "source", "url": "https://github.com/MeiFagundes/ListDeclutteringTool" }
+        {
+          "type": "launch",
+          "url": "https://meifagundes.com/polaris-ai/"
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/PolarisAI"
+        }
+      ]
+    },
+    {
+      "id": "Starlight",
+      "priority": 5,
+      "title": "StarlightAI",
+      "description": "Biblioteca que identifica a intenção por trás de comandos em inglês. O algoritmo SDCA treina um classificador binário por intenção a partir de vetores de texto. Se a maior probabilidade ficar abaixo de 80%, a biblioteca marca a intenção como desconhecida.",
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Starlight.jpg",
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/StarlightAI"
+        }
       ]
     },
     {
       "id": "Sqrt8086",
-      "priority": 5,
+      "priority": 6,
       "title": "Sqrt8086",
-      "description": "Algoritmo escrito em Assembly 8086 que calcula a raiz quadrada de um número com precisão decimal na arquitetura Intel 8086, mesmo com esta não suportando Floating Point e sendo limitada a 16Bits.",
+      "description": "Calculadora de raízes quadradas para o 8086 que usa apenas aritmética inteira. A iteração de Newton aproxima √n ao substituir x por (x + n/x) / 2. A instrução SHR divide a soma inteira por dois. A rotina usa uma escala de 100 para estimar os centésimos.",
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Sqrt8086.jpg",
       "links": [
-        { "type": "source", "url": "https://github.com/MeiFagundes/Sqrt8086" }
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/Sqrt8086"
+        }
       ]
     },
     {
-      "id": "DexDB",
-      "priority": 6,
-      "title": "DexDB",
-      "description": "Proof of concept de uma PokeDex Web com cliente, Servlet e DataBase. Foi escrita em JavaScript, Java e MySQL. Seu design foi inspirado no Material Design da Google.",
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/DexDB.jpg",
+      "id": "ListDeclutteringTool",
+      "priority": 7,
+      "title": "List Decluttering Tool",
+      "description": "Utilitário que transforma tabelas copiadas ou arquivos de texto em listas com um item por linha. O separador é configurável. Um filtro opcional usa int.TryParse para descartar entradas como 123 sem remover os dígitos de códigos como A12.",
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/ListDeclutteringTool.jpg",
       "links": [
-        { "type": "source", "url": "https://github.com/MeiFagundes/DexDB" }
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/ListDeclutteringTool"
+        }
       ]
     }
   ]

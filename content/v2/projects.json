@@ -2,17 +2,48 @@
   "schemaVersion": 2,
   "projects": [
     {
-      "id": "Pokedex-Flutter",
+      "id": "Portfolio",
       "priority": 0,
-      "title": "Pokedex",
+      "title": "meifagundes.com",
       "descriptions": {
         "pt": {
-          "concept": "Pokédex com dados da PokeAPI.",
-          "implementation": "Flutter, GetX e carregamento incremental para web, mobile e Windows."
+          "concept": "Portfólio bilíngue que permite publicar novos projetos sem recompilar o site.",
+          "implementation": "O ViewModel recebe o repositório por injeção de dependência e reutiliza a requisição em curso. Testes unitários e de widgets cobrem falhas de rede e layouts com texto ampliado."
         },
         "en": {
-          "concept": "Pokédex powered by PokeAPI.",
-          "implementation": "Flutter, GetX and incremental loading across web, mobile and Windows."
+          "concept": "A bilingual portfolio that lets me publish new projects without rebuilding the site.",
+          "implementation": "The ViewModel receives its repository through dependency injection and shares in-flight requests. Unit and widget tests cover network failures and layouts with larger text."
+        }
+      },
+      "technologies": [
+        "Dart",
+        "Flutter Web",
+        "MVVM",
+        "WebAssembly",
+        "Flutter Test",
+        "GitHub Actions",
+        "Firebase Hosting"
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/web/icons/ms-icon-310x310.png",
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/Portfolio"
+        }
+      ]
+    },
+    {
+      "id": "Pokedex-Flutter",
+      "priority": 1,
+      "title": "Pokédex",
+      "descriptions": {
+        "pt": {
+          "concept": "Catálogo responsivo com os tipos, a altura e o peso dos primeiros 898 Pokémon.",
+          "implementation": "Ao fim da lista, o controlador pede ao repositório até 20 novos itens. Ele usa o total já carregado como offset e evita chamadas simultâneas para a mesma página."
+        },
+        "en": {
+          "concept": "A responsive catalog of the first 898 Pokémon, with types, height, and weight.",
+          "implementation": "As you scroll, the controller requests up to 20 entries at a time from the repository. It uses the loaded count as the next offset and prevents overlapping requests."
         }
       },
       "technologies": [
@@ -35,65 +66,31 @@
       ]
     },
     {
-      "id": "Starlight",
-      "priority": 1,
-      "title": "StarlightAI",
-      "descriptions": {
-        "pt": {
-          "concept": "Biblioteca de NLP para reconhecer intenções e extrair dados como datas e horários.",
-          "implementation": "Usa ML.NET para treinar classificadores com datasets editáveis, combinando vetorização de texto e regressão logística."
-        },
-        "en": {
-          "concept": "NLP library for recognizing intents and extracting details such as dates and times.",
-          "implementation": "Uses ML.NET to train classifiers on editable datasets, with text featurization and logistic regression."
-        }
-      },
-      "technologies": [
-        "C#",
-        ".NET Core",
-        "ML.NET",
-        "NLP",
-        "Logistic Regression"
-      ],
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Starlight.jpg",
-      "links": [
-        {
-          "type": "source",
-          "url": "https://github.com/MeiFagundes/StarlightAI"
-        }
-      ]
-    },
-    {
-      "id": "PolarisAI",
+      "id": "MeiScoopBucket",
       "priority": 2,
-      "title": "PolarisAI",
+      "title": "Mei's Scoop Bucket",
       "descriptions": {
         "pt": {
-          "concept": "Assistente pessoal que usa o Starlight para interpretar solicitações e gerar respostas.",
-          "implementation": "API em ASP.NET Core, com handlers por intenção e armazenamento das solicitações no SQL Server."
+          "concept": "Coleção de pacotes para instalar e atualizar aplicativos no Windows.",
+          "implementation": "A automação valida os manifestos e testa as atualizações. Antes de atualizar o mVolt+, um script usa hashes SHA-256 para verificar a integridade dos backups de perfis e evitar duplicatas."
         },
         "en": {
-          "concept": "Personal assistant powered by Starlight to interpret requests and build responses.",
-          "implementation": "An ASP.NET Core API connects intent-specific handlers with SQL Server storage for requests and extracted entities."
+          "concept": "A collection of packages for installing and updating Windows apps.",
+          "implementation": "The workflow validates manifests and tests automated updates. Before upgrading mVolt+, a script uses SHA-256 hashes to verify profile backups and avoid storing duplicate copies."
         }
       },
       "technologies": [
-        "C#",
-        ".NET Core",
-        "ASP.NET Core",
-        "ML.NET",
-        "SQL Server",
-        "JSON API"
+        "PowerShell",
+        "Scoop",
+        "Pester",
+        "GitHub Actions",
+        "CI"
       ],
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/PolarisAI.png",
+      "imageUrl": "https://raw.githubusercontent.com/ScoopInstaller/scoopinstaller.github.io/main/public/social-card.png",
       "links": [
         {
-          "type": "launch",
-          "url": "https://meifagundes.com/polaris-ai/"
-        },
-        {
           "type": "source",
-          "url": "https://github.com/MeiFagundes/PolarisAI"
+          "url": "https://github.com/MeiFagundes/MeiScoopBucket"
         }
       ]
     },
@@ -103,12 +100,12 @@
       "title": "MyQuimicaLab",
       "descriptions": {
         "pt": {
-          "concept": "Jogo educativo de química orgânica desenvolvido em colaboração com o CEFET-MG.",
-          "implementation": "Combina exploração, coleta de recursos e perguntas sobre moléculas, usando JavaScript, Phaser e um dataset JSON."
+          "concept": "Jogo de química orgânica que desenvolvi com o CEFET-MG na iniciação científica.",
+          "implementation": "Cada tipo de questão usa um atributo da molécula, como o grupo funcional. O gerador sorteia três respostas incorretas sem repetição e embaralha as quatro opções."
         },
         "en": {
-          "concept": "Organic chemistry learning game developed in collaboration with CEFET-MG.",
-          "implementation": "Combines exploration, resource collection and molecule-based questions, built with JavaScript, Phaser and a JSON dataset."
+          "concept": "An organic chemistry game I developed with CEFET-MG as part of a research project.",
+          "implementation": "Each question type uses a molecular property, such as the functional group. The generator picks three distinct wrong answers at random and shuffles all four options."
         }
       },
       "technologies": [
@@ -131,46 +128,80 @@
       ]
     },
     {
-      "id": "ListDeclutteringTool",
+      "id": "PolarisAI",
       "priority": 4,
-      "title": "ListDeclutteringTool",
+      "title": "PolarisAI",
       "descriptions": {
         "pt": {
-          "concept": "Aplicação Windows para limpar e organizar listas.",
-          "implementation": "Feita em WPF, com separadores configuráveis, remoção de números e trechos indesejados, leitura de arquivos e integração com a área de transferência."
+          "concept": "Protótipo de assistente pessoal com clientes para Android e web.",
+          "implementation": "A API usa reflexão para chamar o método associado à intenção identificada pelo StarlightAI. Em pedidos de alarme, o assistente confirma o horário ou pergunta qual usar."
         },
         "en": {
-          "concept": "Windows app for cleaning and organizing lists.",
-          "implementation": "WPF interface with configurable separators, removal of numeric entries and unwanted text, plus text-file and clipboard support."
+          "concept": "A personal assistant prototype with Android and web clients.",
+          "implementation": "The API uses reflection to select a response handler for the highest-scoring intent from StarlightAI. The alarm handler confirms the requested time or asks for it if missing."
+        }
+      },
+      "technologies": [
+        "Kotlin",
+        "Android",
+        "C#",
+        "ASP.NET Core",
+        "ML.NET",
+        "SQL Server"
+      ],
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/PolarisAI.png",
+      "links": [
+        {
+          "type": "launch",
+          "url": "https://meifagundes.com/polaris-ai/"
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/PolarisAI"
+        }
+      ]
+    },
+    {
+      "id": "Starlight",
+      "priority": 5,
+      "title": "StarlightAI",
+      "descriptions": {
+        "pt": {
+          "concept": "Biblioteca que identifica a intenção por trás de comandos em inglês.",
+          "implementation": "O algoritmo SDCA treina um classificador binário por intenção a partir de vetores de texto. Se a maior probabilidade ficar abaixo de 80%, a biblioteca marca a intenção como desconhecida."
+        },
+        "en": {
+          "concept": "A library that identifies the intent behind English commands.",
+          "implementation": "It converts text into feature vectors and trains a binary classifier per intent using SDCA. If the highest probability falls below 80%, it marks the intent as unknown."
         }
       },
       "technologies": [
         "C#",
-        ".NET Framework",
-        "WPF",
-        "XAML",
-        "Windows"
+        ".NET Core",
+        "ML.NET",
+        "NLP",
+        "Logistic Regression"
       ],
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/ListDeclutteringTool.jpg",
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Starlight.jpg",
       "links": [
         {
           "type": "source",
-          "url": "https://github.com/MeiFagundes/ListDeclutteringTool"
+          "url": "https://github.com/MeiFagundes/StarlightAI"
         }
       ]
     },
     {
       "id": "Sqrt8086",
-      "priority": 5,
+      "priority": 6,
       "title": "Sqrt8086",
       "descriptions": {
         "pt": {
-          "concept": "Algoritmo em Assembly 8086 para calcular raízes quadradas com casas decimais.",
-          "implementation": "Usa o método de Newton e valores inteiros escalados para aproximar o resultado, sem depender de operações de ponto flutuante."
+          "concept": "Calculadora de raízes quadradas para o 8086 que usa apenas aritmética inteira.",
+          "implementation": "A iteração de Newton aproxima √n ao substituir x por (x + n/x) / 2. A instrução SHR divide a soma inteira por dois. A rotina usa uma escala de 100 para estimar os centésimos."
         },
         "en": {
-          "concept": "8086 Assembly algorithm for calculating square roots with decimal places.",
-          "implementation": "Uses Newton’s method and scaled integers to approximate the result without floating-point operations."
+          "concept": "A square root calculator for the 8086 that uses only integer arithmetic.",
+          "implementation": "Each Newton iteration approximates √n by updating x to (x + n/x) / 2. The SHR instruction halves the integer sum. Scaling by 100 lets the routine estimate hundredths."
         }
       },
       "technologies": [
@@ -188,32 +219,31 @@
       ]
     },
     {
-      "id": "DexDB",
-      "priority": 6,
-      "title": "DexDB",
+      "id": "ListDeclutteringTool",
+      "priority": 7,
+      "title": "List Decluttering Tool",
       "descriptions": {
         "pt": {
-          "concept": "Pokédex web criada como prova de conceito, com visual inspirado no Material Design.",
-          "implementation": "Cliente JavaScript conectado a um Java Servlet, que consulta registros no MySQL via JDBC."
+          "concept": "Utilitário que transforma tabelas copiadas ou arquivos de texto em listas com um item por linha.",
+          "implementation": "O separador é configurável. Um filtro opcional usa int.TryParse para descartar entradas como 123 sem remover os dígitos de códigos como A12."
         },
         "en": {
-          "concept": "Web Pokédex proof of concept with an interface inspired by Material Design.",
-          "implementation": "A JavaScript client sends requests to a Java Servlet, which queries Pokémon records in MySQL through JDBC."
+          "concept": "A desktop utility that turns copied tables or text files into lists with one item per line.",
+          "implementation": "The parser splits fields on a configurable delimiter. An optional filter uses int.TryParse to remove entries like 123 while keeping codes like A12 intact."
         }
       },
       "technologies": [
-        "Java",
-        "JavaScript",
-        "Java Servlets",
-        "JDBC",
-        "MySQL",
-        "Materialize"
+        "C#",
+        ".NET Framework",
+        "WPF",
+        "XAML",
+        "Windows"
       ],
-      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/DexDB.jpg",
+      "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/ListDeclutteringTool.jpg",
       "links": [
         {
           "type": "source",
-          "url": "https://github.com/MeiFagundes/DexDB"
+          "url": "https://github.com/MeiFagundes/ListDeclutteringTool"
         }
       ]
     }

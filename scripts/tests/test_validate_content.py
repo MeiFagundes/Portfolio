@@ -29,7 +29,7 @@ class ContentValidationTest(unittest.TestCase):
                 return validator.validate()
 
     def test_current_content_is_valid(self):
-        self.assertEqual(self.validate_pair(self.v1, self.v2), 7)
+        self.assertEqual(self.validate_pair(self.v1, self.v2), len(self.v2["projects"]))
 
     def test_project_count_mismatch_is_rejected(self):
         changed = copy.deepcopy(self.v2)
@@ -69,7 +69,7 @@ class ContentValidationTest(unittest.TestCase):
     def test_empty_tags_are_valid(self):
         changed = copy.deepcopy(self.v2)
         changed["projects"][0]["technologies"] = []
-        self.assertEqual(self.validate_pair(self.v1, changed), 7)
+        self.assertEqual(self.validate_pair(self.v1, changed), len(changed["projects"]))
 
 
 if __name__ == "__main__":
