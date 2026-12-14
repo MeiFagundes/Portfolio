@@ -36,16 +36,15 @@ void main() {
     });
   });
 
-  testWidgets('/watch explains when the viewer URL is not configured', (
+  testWidgets('live root explains when the viewer URL is not configured', (
     tester,
   ) async {
-    tester.platformDispatcher.defaultRouteNameTestValue = '/watch';
-    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-
     final repository = FakeProjectRepository(() async => []);
     await tester.pumpWidget(
-      PortfolioBootstrap(
-        initialize: () async => fakeDependencies(repository),
+      PortfolioApp(
+        dependencies: fakeDependencies(repository),
+        initialRoute: '/',
+        hostname: PortfolioContent.watchHost,
         locale: const Locale('en'),
       ),
     );
@@ -56,13 +55,7 @@ void main() {
     expect(find.text('Open stream'), findsNothing);
     expect(repository.calls, 0);
 
-    expect(find.byType(BackButton), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(find.byType(WatchView), findsNothing);
-    await tester.scrollUntilVisible(find.text('Personal Projects'), 160);
-    expect(find.text('Personal Projects'), findsOneWidget);
-    expect(repository.calls, 1);
+    expect(find.byType(BackButton), findsNothing);
   });
 
   testWidgets('an unmatched path keeps the existing Home fallback', (
@@ -85,57 +78,34 @@ void main() {
     expect(repository.calls, 1);
   });
 
-  testWidgets('/watch/ also resolves to Watch without loading Home', (
-    tester,
-  ) async {
-    tester.platformDispatcher.defaultRouteNameTestValue = '/watch/';
-    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    final repository = FakeProjectRepository(() async => []);
-    await tester.pumpWidget(
-      PortfolioBootstrap(
-        initialize: () async => fakeDependencies(repository),
-        locale: const Locale('en'),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(WatchView), findsOneWidget);
-    expect(find.text('Stream unavailable'), findsOneWidget);
-    expect(repository.calls, 0);
-
-    expect(find.byType(BackButton), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
-    expect(find.byType(WatchView), findsNothing);
-    expect(repository.calls, 1);
-  });
-
-  for (final route in ['/watch?ref=test', '/watch/?next=/projects/']) {
-    testWidgets('$route preserves Watch and its single Back step', (
-      tester,
-    ) async {
-      tester.platformDispatcher.defaultRouteNameTestValue = route;
-      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      final repository = FakeProjectRepository(() async => []);
-      await tester.pumpWidget(
-        PortfolioBootstrap(
-          initialize: () async => fakeDependencies(repository),
-          locale: const Locale('en'),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Stream unavailable'), findsOneWidget);
-      expect(
-        ModalRoute.of(tester.element(find.byType(WatchView)))?.settings.name,
-        route,
-      );
-      expect(repository.calls, 0);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
-      expect(find.byType(WatchView), findsNothing);
-      expect(repository.calls, 1);
-    });
+  for (final host in ['meifagundes.com', PortfolioContent.watchHost]) {
+    for (final route in [
+      '/watch',
+      '/watch/',
+      '/watch?ref=test',
+      '/pt/watch',
+      '/en/watch',
+    ]) {
+      testWidgets('$host$route is Home without a synthetic parent', (
+        tester,
+      ) async {
+        final repository = FakeProjectRepository(() async => []);
+        await tester.pumpWidget(
+          PortfolioApp(
+            dependencies: fakeDependencies(repository),
+            initialRoute: route,
+            hostname: host,
+            locale: const Locale('en'),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(WatchView, skipOffstage: false), findsNothing);
+        final context = tester.element(find.text('LinkedIn'));
+        expect(ModalRoute.of(context)?.settings.name, route);
+        expect(Navigator.of(context).canPop(), isFalse);
+        expect(repository.calls, 1);
+      });
+    }
   }
 
   testWidgets('a query on the live root does not add a Back route', (

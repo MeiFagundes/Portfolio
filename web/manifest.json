@@ -5,7 +5,8 @@
   "display": "standalone",
   "background_color": "#0175C2",
   "theme_color": "#0175C2",
-  "description": "Formada no CEFET-MG e Consultora de Software na Thoughtworks - Projetos pessoais",
+  "lang": "pt-BR",
+  "description": "Desenvolvedora mobile com experiência em Flutter, Swift para iOS e Unity AR Foundation. Conheça alguns dos meus projetos pessoais.",
   "orientation": "portrait-primary",
   "prefer_related_applications": false,
   "icons": [

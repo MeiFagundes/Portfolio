@@ -65,8 +65,9 @@ void main() {
 
       final expected = [
         PortfolioContent.emailUrl,
-        PortfolioContent.githubUrl,
         PortfolioContent.linkedinUrl,
+        PortfolioContent.githubUrl,
+        'https://bsky.app/profile/meifagundes.com',
         for (final project in projects)
           for (final link in project.links) link.uri,
       ];

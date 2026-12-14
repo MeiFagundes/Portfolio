@@ -43,19 +43,14 @@ class _PortfolioAppState extends State<PortfolioApp> {
   Widget build(BuildContext context) => PortfolioAppShell(
     locale: widget.locale,
     initialRoute: widget.initialRoute,
-    onGenerateRoute: (settings) {
-      return MaterialPageRoute<void>(
-        settings: settings,
-        builder: (context) => _isWatchRoute(settings.name)
-            ? WatchView(viewerUrl: widget.dependencies.watchViewerUrl)
-            : HomeRoute(dependencies: widget.dependencies),
-      );
-    },
+    hostname: widget.hostname,
+    pageBuilder: (settings) => _isWatchRoute(settings.name)
+        ? WatchView(viewerUrl: widget.dependencies.watchViewerUrl)
+        : HomeRoute(dependencies: widget.dependencies),
   );
 
   bool _isWatchRoute(String? routeName) {
     final path = portfolioRoutePath(routeName);
-    if (path == '/watch') return true;
     return path == '/' &&
         (widget.hostname ?? Uri.base.host) == PortfolioContent.watchHost;
   }

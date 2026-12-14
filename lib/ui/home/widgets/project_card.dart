@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meifagundesdotcom/l10n/generated/app_localizations.dart';
 import 'package:meifagundesdotcom/models/project_model.dart';
+import 'package:meifagundesdotcom/ui/core/button_icon_label.dart';
 import 'package:meifagundesdotcom/ui/core/shared.dart';
 import 'package:meifagundesdotcom/ui/home/widgets/project_link_presentation.dart';
 
@@ -211,20 +212,24 @@ class _ProjectCardState extends State<ProjectCard> {
     final label = link.type.label(strings);
     final semanticLabel = strings.projectActionLabel(label, project.title);
     if (link.type.isHighlighted) {
-      return ElevatedButton.icon(
-        label: Text(
-          label,
-          semanticsLabel: semanticLabel,
-          style: const TextStyle(color: Colors.white),
-        ),
-        icon: Icon(link.type.icon, color: Colors.white),
+      return ElevatedButton(
         onPressed: () => _open(context, link.uri),
+        child: ButtonIconLabel(
+          icon: Icon(link.type.icon, color: Colors.white),
+          label: Text(
+            label,
+            semanticsLabel: semanticLabel,
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
       );
     }
-    return TextButton.icon(
-      label: Text(label, semanticsLabel: semanticLabel),
-      icon: Icon(link.type.icon, color: Colors.pinkAccent),
+    return TextButton(
       onPressed: () => _open(context, link.uri),
+      child: ButtonIconLabel(
+        icon: Icon(link.type.icon, color: Colors.pinkAccent),
+        label: Text(label, semanticsLabel: semanticLabel),
+      ),
     );
   }
 

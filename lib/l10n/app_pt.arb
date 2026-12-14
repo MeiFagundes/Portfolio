@@ -4,6 +4,18 @@
   "@appTitle": {
     "description": "Nome do portfólio usado como título do aplicativo."
   },
+  "siteDescription": "Desenvolvedora mobile com experiência em Flutter, Swift para iOS e Unity AR Foundation. Conheça alguns dos meus projetos pessoais.",
+  "@siteDescription": {
+    "description": "Descrição curta do portfólio para metadados e compartilhamento."
+  },
+  "sitePreviewImageAlt": "Foto de perfil de Mei Fagundes",
+  "@sitePreviewImageAlt": {
+    "description": "Texto alternativo para a foto na prévia de compartilhamento."
+  },
+  "bluesky": "Bluesky",
+  "@bluesky": {
+    "description": "Rótulo do perfil no Bluesky."
+  },
   "watchTitle": "Transmissão ao vivo",
   "@watchTitle": {
     "description": "Título da página para assistir à transmissão ao vivo."

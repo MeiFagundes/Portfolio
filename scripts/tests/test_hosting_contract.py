@@ -120,11 +120,23 @@ class AppDeliveryTest(unittest.TestCase):
 
     def test_single_spa_fallback_targets_the_shell(self):
         rewrites = APP["rewrites"]
-        self.assertEqual(len(rewrites), 1)
-        self.assertEqual(rewrites[0]["destination"], "/index.html")
+        fallbacks = [item for item in rewrites if item["destination"] == "/index.html"]
+        self.assertEqual(len(fallbacks), 1)
+        self.assertIs(fallbacks[0], rewrites[-1])
+        self.assertTrue(fallbacks[0]["source"].startswith("!"), fallbacks[0]["source"])
+
+    def test_localized_documents_are_served_by_explicit_rewrites(self):
+        rewrites = {item["source"]: item["destination"] for item in APP["rewrites"]}
+        self.assertEqual(rewrites["/pt"], "/pt/index.html")
+        self.assertEqual(rewrites["/en"], "/en/index.html")
+        for source, destination in rewrites.items():
+            if not source.startswith("!"):
+                with self.subTest(source=source):
+                    self.assertNotIn("watch", source.lower())
+                    self.assertNotIn("watch", destination.lower())
 
     def test_spa_fallback_excludes_app_executables(self):
-        source = APP["rewrites"][0]["source"]
+        source = APP["rewrites"][-1]["source"]
         self.assertTrue(source.startswith("!"), source)
         fallback = Glob(source)
         for path in APP_EXECUTABLES:
@@ -136,8 +148,9 @@ class AppDeliveryTest(unittest.TestCase):
                 self.assertTrue(fallback.matches(path))
 
     def test_spa_fallback_keeps_document_and_demo_routes(self):
-        fallback = Glob(APP["rewrites"][0]["source"])
-        for path in ("/", "/watch", "/watch/", "/index.html", "/projects", "/deep/deeplink"):
+        fallback = Glob(APP["rewrites"][-1]["source"])
+        for path in ("/", "/index.html", "/projects", "/deep/deeplink",
+                     "/fr/", "/pt/watch", "/en/watch"):
             with self.subTest(path=path):
                 self.assertTrue(fallback.matches(path))
         for demo in DEMO_ROUTES:
@@ -145,8 +158,19 @@ class AppDeliveryTest(unittest.TestCase):
                 with self.subTest(path=path):
                     self.assertTrue(fallback.matches(path))
 
+    def test_retired_stream_paths_fall_back_to_the_shell(self):
+        fallback = Glob(APP["rewrites"][-1]["source"])
+        for path in ("/watch", "/watch/", "/pt/watch", "/en/watch"):
+            with self.subTest(path=path):
+                self.assertTrue(fallback.matches(path))
+        for block in APP.get("headers", []):
+            with self.subTest(source=block["source"]):
+                self.assertNotIn("watch", block["source"].lower())
+        self.assertNotIn("redirects", APP)
+
     def test_original_request_paths_revalidate(self):
-        for path in ("/", "/watch", "/watch/", "/index.html", "/flutter_bootstrap.js"):
+        for path in ("/", "/index.html", "/flutter_bootstrap.js",
+                     "/pt/", "/pt/index.html", "/en/", "/en/index.html"):
             with self.subTest(path=path):
                 values = headers_for(APP, path).get("cache-control", set())
                 self.assertIn(REVALIDATE, values)

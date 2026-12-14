@@ -48,6 +48,8 @@ jobs:
               - '.firebaserc'
               - 'analysis_options.yaml'
               - 'scripts/prepare_web.py'
+              - 'scripts/web_metadata.py'
+              - 'scripts/validate_web_metadata.py'
             content:
               - 'firebase.json'
               - '.firebaserc'
@@ -87,6 +89,11 @@ jobs:
       needs.changes.outputs.app == 'true' ||
       needs.changes.outputs.validation == 'true'
     runs-on: ubuntu-latest
+    env:
+      # The generated metadata follows the publishing context of the ref.
+      # Pushes to develop publish a preview channel, so they must be noindex.
+      PORTFOLIO_METADATA_CONTEXT: >-
+        ${{ github.ref == 'refs/heads/master' && 'production' || 'preview' }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -99,6 +106,8 @@ jobs:
       - run: dart format --output=none --set-exit-if-changed lib test
       - run: flutter analyze
       - run: flutter test
+      - name: Run browser-dependent app tests
+        run: flutter test --platform chrome test/app/site_metadata_test.dart
       - name: Build Wasm web app
         if: github.ref == 'refs/heads/master'
         run: >-
@@ -115,16 +124,31 @@ jobs:
         run: >-
           flutter build web --release --wasm
           --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
-      - run: python3 scripts/prepare_web.py
+      - name: Prepare web metadata
+        run: >-
+          python3 scripts/prepare_web.py --output build/web
+          --context "$PORTFOLIO_METADATA_CONTEXT"
+      - name: Validate web metadata
+        run: >-
+          python3 scripts/validate_web_metadata.py --output build/web
+          --context "$PORTFOLIO_METADATA_CONTEXT"
       - name: Verify static demos are present in the build
         run: |
           for demo in pokedex my-quimica-lab phaser-poc polaris-ai; do
             test -f "build/web/$demo/index.html"
+            diff -r -x .DS_Store "hosting/static/$demo" "build/web/$demo"
           done
       - name: Build JavaScript compatibility web app
         run: >-
           flutter build web --release --output=build/web-js
           --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
+      - name: Prepare and validate JavaScript build metadata
+        run: |
+          python3 scripts/prepare_web.py --output build/web-js --context "$PORTFOLIO_METADATA_CONTEXT"
+          python3 scripts/validate_web_metadata.py --output build/web-js --context "$PORTFOLIO_METADATA_CONTEXT"
+          for demo in pokedex my-quimica-lab phaser-poc polaris-ai; do
+            diff -r -x .DS_Store "hosting/static/$demo" "build/web-js/$demo"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: portfolio-web-${{ github.sha }}
