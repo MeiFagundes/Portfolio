@@ -13,6 +13,49 @@ import 'package:meifagundesdotcom/ui/home/widgets/project_link_presentation.dart
 import 'fakes.dart';
 
 void main() {
+  for (final (route, language) in [
+    ('/pt/', 'pt'),
+    ('/pt', 'pt'),
+    ('/en', 'en'),
+    ('/en/?ref=test#projects', 'en'),
+  ]) {
+    testWidgets('$route selects $language without stacking Home', (
+      tester,
+    ) async {
+      tester.platformDispatcher.localesTestValue = [
+        Locale(language == 'en' ? 'pt' : 'en'),
+      ];
+      tester.platformDispatcher.defaultRouteNameTestValue = route;
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final repository = FakeProjectRepository(() async => []);
+      await tester.pumpWidget(
+        PortfolioBootstrap(
+          initialize: () async => fakeDependencies(repository),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final context = tester.element(find.text('Bluesky'));
+      expect(Localizations.localeOf(context).languageCode, language);
+      expect(ModalRoute.of(context)?.settings.name, route);
+      expect(Navigator.of(context).canPop(), isFalse);
+      expect(repository.calls, 1);
+
+      final navigator = Navigator.of(context);
+      final otherLanguage = language == 'en' ? 'pt' : 'en';
+      final otherRoute = navigator.pushNamed<void>('/$otherLanguage/');
+      await tester.pumpAndSettle();
+      var active = tester.element(find.text('Bluesky'));
+      expect(Localizations.localeOf(active).languageCode, otherLanguage);
+      navigator.pop();
+      await otherRoute;
+      await tester.pumpAndSettle();
+      active = tester.element(find.text('Bluesky'));
+      expect(Localizations.localeOf(active).languageCode, language);
+    });
+  }
+
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
   setUp(
     () => binding.platformDispatcher.localesTestValue = [const Locale('pt')],
@@ -164,7 +207,7 @@ void main() {
     final context = tester.element(find.text('Personal Projects'));
     expect(Localizations.localeOf(context), const Locale('en'));
     final strings = AppLocalizations.of(context);
-    expect(strings.appVersion(PortfolioContent.version), 'v2.0.0');
+    expect(strings.appVersion(PortfolioContent.version), 'v2.1.0');
     expect(ProjectLinkType.download.label(strings), 'Download');
     expect(ProjectLinkType.unknown.label(strings), isEmpty);
   });
@@ -179,10 +222,10 @@ void main() {
       );
       await tester.pumpWidget(PortfolioApp(dependencies: dependencies));
       await tester.pumpAndSettle();
-      await reveal(tester, find.text('GitHub'));
-      await tester.tap(find.text('GitHub'));
+      await reveal(tester, find.text('Bluesky'));
+      await tester.tap(find.text('Bluesky'));
       await tester.pumpAndSettle();
-      expect(links.lastUri, PortfolioContent.githubUrl);
+      expect(links.lastUri, 'https://bsky.app/profile/meifagundes.com');
       expect(find.text('Não foi possível abrir o link.'), findsOneWidget);
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

@@ -61,8 +61,8 @@ class _PortfolioBootstrapState extends State<PortfolioBootstrap> {
       }
       return PortfolioAppShell(
         locale: widget.locale,
-        onGenerateRoute: (settings) => MaterialPageRoute<void>(
-          settings: settings,
+        initialRoute: _initialRoute,
+        pageBuilder: (settings) => Builder(
           builder: (context) {
             final strings = AppLocalizations.of(context);
             return Scaffold(

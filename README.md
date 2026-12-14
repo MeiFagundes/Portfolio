@@ -12,11 +12,24 @@ flutter gen-l10n
 flutter run -d chrome --wasm
 flutter analyze
 flutter test
+flutter test --platform chrome test/app/site_metadata_test.dart
 ```
+
+The browser test needs Chrome and checks the live document metadata; the virtual machine run skips it. CI runs it on the runner's installed Chrome right after the standard tests.
 
 The local app uses the production content endpoint by default. To try another endpoint, pass `--dart-define=PORTFOLIO_CONTENT_URL=https://.../v2/projects.json`.
 
-`/watch` and the root of `live.meifagundes.com` redirect in the same browser tab to the configured public player; the main domain's root remains the portfolio. Set the Meshcast **Viewer URL** from **Watch & Share → Share Link** with `--dart-define=PORTFOLIO_WATCH_URL='https://...'` when running or building. The redirect uses this URL as provided. If the value is missing or invalid, the page shows **Stream unavailable**. Use only the public viewer URL—never an OBS publishing URL, stream key, or API token.
+`https://live.meifagundes.com/` is the only stream entry: the live root redirects in the same browser tab to the configured public player and offers a manual open button, while every other address, including `/watch`, is an ordinary portfolio path. Set the Meshcast **Viewer URL** from **Watch & Share → Share Link** with `--dart-define=PORTFOLIO_WATCH_URL='https://...'` when running or building. The redirect uses this URL as provided. If the value is missing or invalid, the live root shows **Stream unavailable**. Use only the public viewer URL—never an OBS publishing URL, stream key, or API token.
+
+`flutter run` can exercise route locales. To inspect the initial HTML for each locale as served by Hosting, build and prepare the web output:
+
+```sh
+flutter build web --release --wasm
+python3 scripts/prepare_web.py --output build/web --context preview
+python3 scripts/validate_web_metadata.py --output build/web --context preview
+```
+
+`--context production` omits the `noindex` directive; `--context preview` adds it to all three generated pages. The flag is required so a preview can never be prepared as production by accident. Run the script tests with `python3 -m unittest discover -s scripts/tests`.
 
 ## Content
 
@@ -26,13 +39,17 @@ The original v1 content remains available for older clients and rollback. Valida
 
 ## Web hosting and publishing
 
-`meifagundesdotcom` serves the Flutter app and the four existing demos at `/pokedex/`, `/my-quimica-lab/`, `/phaser-poc/`, and `/polaris-ai/`. The demo sources are preserved in `hosting/static/` and copied into the release output by `scripts/prepare_web.py`.
+`meifagundesdotcom` serves the Flutter app and the four existing demos at `/pokedex/`, `/my-quimica-lab/`, `/phaser-poc/`, and `/polaris-ai/`. The demo sources are preserved in `hosting/static/` and copied into the release output by `scripts/prepare_web.py`; the copy is byte-identical and the demos keep their own pages and cache policy.
+
+The app serves three localized entry points from one Flutter bundle. `https://meifagundes.com/` resolves the language in the browser with Portuguese as the fallback. `/pt/` and `/en/` always load in the specified language. Hosting serves those same documents for slashless requests, either through directory slash normalization or the explicit rewrites in `firebase.json`.
+
+`scripts/prepare_web.py` generates `index.html`, `pt/index.html` and `en/index.html` from the built Flutter shell and the ARB catalogs. Each page has a description, a canonical URL, reciprocal `hreflang` links and an Open Graph card using the existing portrait. These references use production URLs in both build contexts. `scripts/validate_web_metadata.py` checks the prepared pages, shared assets, demos and indexing directive. The Portuguese fallback in `web/index.html` and the description in `web/manifest.json` must match the Portuguese ARB.
 
 Separate Firebase Hosting sites serve production content at `meifagundesdotcom-content.web.app/v2/projects.json` and development content at `meifagundesdotcom-content-dev.web.app/v2/projects.json`. Both sites retain `/v1/projects.json`. The JSON endpoints allow anonymous cross-origin reads and use a 60-second cache lifetime.
 
-GitHub Actions validates content-only changes without setting up Flutter. App changes run formatting, analysis, tests, and separate Wasm and JavaScript web builds. Merges to `develop` update development content and publish a seven-day stable app preview; merges to `master` publish production content and the app. GitHub OIDC exchanges short-lived credentials through a Workload Identity provider restricted to this repository's `develop` and `master` pushes. No Firebase credentials are stored in the repository.
+GitHub Actions validates content-only changes without setting up Flutter. App changes run formatting, analysis, tests, separate Wasm and JavaScript web builds, and prepare and validate the metadata of both outputs for the publishing context of the branch. Merges to `develop` update development content and publish a seven-day stable app preview with `noindex`; merges to `master` publish production content and the app without it. GitHub OIDC exchanges short-lived credentials through a Workload Identity provider restricted to this repository's `develop` and `master` pushes. No Firebase credentials are stored in the repository.
 
-Firebase Hosting configuration and site targets are in [`firebase.json`](firebase.json) and [`.firebaserc`](.firebaserc). The app site's SPA fallback lets `/watch` load directly while existing static demos remain on their own paths. The `meifagundes.com` and `live.meifagundes.com` domains stay attached to the existing production app site.
+Firebase Hosting configuration and site targets are in [`firebase.json`](firebase.json) and [`.firebaserc`](.firebaserc). The app site's SPA fallback loads the portfolio shell for unknown paths such as `/watch` and `/fr/`, while the localized documents and the existing static demos are served from their own files. The `meifagundes.com` and `live.meifagundes.com` domains stay attached to the existing production app site.
 
 For CI and deployment, create a public GitHub Actions **repository variable** named `PORTFOLIO_WATCH_URL` under **Settings → Secrets and variables → Actions → Variables**. Both development and production builds read this variable. No viewer URL is stored in the repository; leaving the variable unset publishes the page in its unavailable state.
 
@@ -49,13 +66,16 @@ The app follows a lean MVVM structure based on [Flutter's architecture recommend
 | `lib/l10n/` | App-owned messages and generated localization configuration |
 | `content/` | Versioned, Git-managed project data and translations |
 | `hosting/static/` | Existing standalone web demos |
+| `scripts/` | Web metadata preparation and validation, content validation, and CI contract tests |
 
 The single-screen app does not need a use-case layer, service locator, routing framework, or third-party state-management package. Add a layer when shared or complex business logic warrants it.
 
 ## Localization
 
-App-owned copy lives in Portuguese and English ARB catalogs, using [Flutter's ARB and gen-l10n workflow](https://docs.flutter.dev/ui/internationalization). The app follows the first supported browser language automatically, and falls back to Portuguese when none is supported. There is currently no visible language selector or saved language choice. Explicit `PortfolioApp.locale` or `PortfolioBootstrap.locale` values remain available for testing.
+App-owned copy lives in Portuguese and English ARB catalogs, using [Flutter's ARB and gen-l10n workflow](https://docs.flutter.dev/ui/internationalization). The app follows the first supported browser language automatically at `/`, and falls back to Portuguese when none is supported. `/pt/` and `/en/` open in that language regardless of browser preference. There is no visible language selector or saved language choice. Explicit `PortfolioApp.locale` or `PortfolioBootstrap.locale` values remain available for testing.
 
-To add a language, add `lib/l10n/app_<language>.arb` with the same message keys and placeholder definitions, run `flutter gen-l10n`, then verify locale selection, labels, long translations, and text scaling. `PortfolioApp.locale` and `PortfolioBootstrap.locale` allow an explicit locale override.
+The browser-facing metadata reads the same catalogs: `appTitle` supplies the page title, `siteDescription` the description and sharing card summary, and `sitePreviewImageAlt` the portrait's alternative text. `profileDescription` remains the visible bio and is not used for metadata. `scripts/validate_web_metadata.py` fails when the generated pages or the static manifest disagree with these messages.
+
+To add a language, add `lib/l10n/app_<language>.arb` with the same message keys and placeholder definitions, then run `flutter gen-l10n`. For a shareable localized URL, update the route locale, Hosting rules and entry points in `scripts/web_metadata.py`, and verify the live page and prepared output.
 
 Project names and canonical technology labels are shared across languages. Project descriptions live in v2 content and are resolved by language using plain Dart models, with Portuguese as the fallback. They can be updated independently of the app build.

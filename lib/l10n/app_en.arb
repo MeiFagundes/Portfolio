@@ -4,6 +4,18 @@
   "@appTitle": {
     "description": "Portfolio name used as the app title."
   },
+  "siteDescription": "Mobile developer experienced in Flutter, Swift for iOS, and Unity AR Foundation. Explore some of my personal projects.",
+  "@siteDescription": {
+    "description": "Short portfolio description for website metadata and sharing."
+  },
+  "sitePreviewImageAlt": "Profile photo of Mei Fagundes",
+  "@sitePreviewImageAlt": {
+    "description": "Alternative text for the portrait in the sharing preview."
+  },
+  "bluesky": "Bluesky",
+  "@bluesky": {
+    "description": "Label for the Bluesky profile."
+  },
   "watchTitle": "Live stream",
   "@watchTitle": {
     "description": "Title of the live-stream watch page."

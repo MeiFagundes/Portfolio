@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:meifagundesdotcom/l10n/generated/app_localizations.dart';
 import 'package:meifagundesdotcom/models/project_model.dart';
+import 'package:meifagundesdotcom/ui/core/custom_icons.dart';
 import 'package:meifagundesdotcom/ui/home/widgets/project_card.dart';
 import 'package:meifagundesdotcom/ui/home/widgets/technology_tags.dart';
 
@@ -56,6 +57,17 @@ void main() {
             language == 'pt' ? 'Ver no GitHub' : 'View on GitHub',
           );
           expect(action, findsOneWidget);
+          final strings = AppLocalizations.of(tester.element(action));
+          for (final (label, icon) in [
+            (strings.viewSource, CustomIcons.github),
+            (strings.openProject, Icons.launch_rounded),
+          ]) {
+            expect(
+              tester.getTopLeft(find.text(label)).dx -
+                  tester.getTopRight(find.byIcon(icon)).dx,
+              closeTo(scale == 2 ? 2 : 4, .01),
+            );
+          }
           expect(
             tester.getTopLeft(action).dy,
             greaterThan(
@@ -132,6 +144,7 @@ ProjectModel _project(List<String> technologies) => ProjectModel(
   imagePath: 'https://example.test/image.png',
   links: const [
     ProjectLink(type: ProjectLinkType.source, uri: 'https://example.test'),
+    ProjectLink(type: ProjectLinkType.launch, uri: 'https://example.test/demo'),
   ],
 );
 
