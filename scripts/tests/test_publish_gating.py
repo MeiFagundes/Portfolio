@@ -328,7 +328,7 @@ class DeploymentMatrixTest(unittest.TestCase):
                 self.assertIn(required, dependencies)
 
     def test_flutter_pin_matches_the_documented_sdk(self):
-        self.assertEqual(workflow_model.scalar(VERIFY_JOB, "flutter-version"), "'3.50.2'")
+        self.assertEqual(workflow_model.scalar(VERIFY_JOB, "flutter-version"), "'3.50.3'")
 
 
 GATE = workflow_model.run_script(GATE_JOB, "Check all required jobs")
