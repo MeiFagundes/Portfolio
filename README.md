@@ -33,9 +33,21 @@ python3 scripts/validate_web_metadata.py --output build/web --context preview
 
 ## Content
 
-Edit [`content/v2/projects.json`](content/v2/projects.json) to update project descriptions and technology labels. The JSON contract uses `schemaVersion: 2`; each entry contains `id`, integer `priority`, `title`, `descriptions`, `technologies`, `imageUrl`, and `links`. Descriptions contain Portuguese (`pt`) and English (`en`) versions, each with `concept` and `implementation` paragraphs. Technology labels are non-empty strings and must be unique within a project, ignoring case. Link types are `launch`, `download`, or `source`. Run `python3 scripts/validate_content.py` before opening a pull request.
+Edit only [`content/v3/projects.json`](content/v3/projects.json). It stores project descriptions in Portuguese and English, technology and concept labels, and optional highlights, context, platform and accessibility information. To associate the schema in VS Code, add `{"fileMatch":["/content/v3/projects.json"],"url":"./schemas/projects.schema.json"}` to your local `json.schemas` setting.
 
-The original v1 content remains available for older clients and rollback. Validation checks both contracts and ensures that project IDs, priorities, titles, image URLs, and links agree. The app loads v2 JSON from Firebase Hosting over HTTP. Responses are cached for up to 60 seconds. A home-screen session starts loading when its route first becomes active, loads once on success, and retries on request failure. App-owned text stays in ARB files.
+Use an isolated Python environment (CI uses Python 3.12):
+
+```sh
+python3 -m venv ~/.venvs/portfolio-content
+source ~/.venvs/portfolio-content/bin/activate
+python3 -m pip install -r scripts/requirements-content.txt
+python3 scripts/generate_content.py
+python3 scripts/generate_content.py --check
+python3 scripts/validate_content.py
+python3 -m unittest discover -s scripts/tests
+```
+
+Version the generated v1 and v2 files with their v3 source. Validation checks the schema, both legacy contracts, and whether the checked-in outputs match regeneration. The app still reads v2 during the data rollout. A home-screen session starts loading when its route first becomes active, loads once on success, and retries on request failure. App-owned text stays in ARB files.
 
 ## Web hosting and publishing
 
@@ -45,7 +57,7 @@ The app serves three localized entry points from one Flutter bundle. `https://me
 
 `scripts/prepare_web.py` generates `index.html`, `pt/index.html` and `en/index.html` from the built Flutter shell and the ARB catalogs. Each page has a description, a canonical URL, reciprocal `hreflang` links and an Open Graph card using the existing portrait. These references use production URLs in both build contexts. `scripts/validate_web_metadata.py` checks the prepared pages, shared assets, demos and indexing directive. The Portuguese fallback in `web/index.html` and the description in `web/manifest.json` must match the Portuguese ARB.
 
-Separate Firebase Hosting sites serve production content at `meifagundesdotcom-content.web.app/v2/projects.json` and development content at `meifagundesdotcom-content-dev.web.app/v2/projects.json`. Both sites retain `/v1/projects.json`. The JSON endpoints allow anonymous cross-origin reads and use a 60-second cache lifetime.
+Separate Firebase Hosting sites serve production content at `meifagundesdotcom-content.web.app` and development content at `meifagundesdotcom-content-dev.web.app`. Both are configured to serve `/v1/projects.json`, `/v2/projects.json`, and `/v3/projects.json`. The JSON endpoints allow anonymous cross-origin reads and use a 60-second cache lifetime.
 
 GitHub Actions validates content-only changes without setting up Flutter. App changes run formatting, analysis, tests, separate Wasm and JavaScript web builds, and prepare and validate the metadata of both outputs for the publishing context of the branch. Merges to `develop` update development content and publish a seven-day stable app preview with `noindex`; merges to `master` publish production content and the app without it. GitHub OIDC exchanges short-lived credentials through a Workload Identity provider restricted to this repository's `develop` and `master` pushes. No Firebase credentials are stored in the repository.
 
@@ -78,4 +90,4 @@ The browser-facing metadata reads the same catalogs: `appTitle` supplies the pag
 
 To add a language, add `lib/l10n/app_<language>.arb` with the same message keys and placeholder definitions, then run `flutter gen-l10n`. For a shareable localized URL, update the route locale, Hosting rules and entry points in `scripts/web_metadata.py`, and verify the live page and prepared output.
 
-Project names and canonical technology labels are shared across languages. Project descriptions live in v2 content and are resolved by language using plain Dart models, with Portuguese as the fallback. They can be updated independently of the app build.
+Project names and canonical technology labels are shared across languages. Project descriptions are authored in the v3 catalog and resolved by language using plain Dart models, with Portuguese as the fallback. They can be updated independently of the app build.

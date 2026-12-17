@@ -227,7 +227,7 @@ class ContentDeliveryTest(unittest.TestCase):
 
     def test_anonymous_json_endpoints_keep_their_contract(self):
         for name in ("content", "contentDev"):
-            for path in ("/v1/projects.json", "/v2/projects.json"):
+            for path in ("/v1/projects.json", "/v2/projects.json", "/v3/projects.json"):
                 with self.subTest(site=name, path=path):
                     found = headers_for(TARGETS[name], path)
                     for key, value in CONTENT_HEADERS.items():

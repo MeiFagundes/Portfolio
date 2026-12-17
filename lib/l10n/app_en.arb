@@ -64,6 +64,9 @@
   "@downloadProject": {
     "description": "Label for the link that downloads a project."
   },
+  "viewProjectDocumentation": "View documentation",
+  "readProjectArticle": "Read article",
+  "viewProjectTests": "View tests",
   "viewSource": "View on GitHub",
   "@viewSource": {
     "description": "Label for the link to view project source code."

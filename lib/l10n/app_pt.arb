@@ -64,6 +64,9 @@
   "@downloadProject": {
     "description": "Rótulo do link para baixar um projeto."
   },
+  "viewProjectDocumentation": "Ver documentação",
+  "readProjectArticle": "Ler artigo",
+  "viewProjectTests": "Ver testes",
   "viewSource": "Ver no GitHub",
   "@viewSource": {
     "description": "Rótulo do link para ver o código-fonte de um projeto."

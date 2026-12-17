@@ -265,7 +265,9 @@ class DeploymentMatrixTest(unittest.TestCase):
             with self.subTest(filter="app", pattern=pattern):
                 self.assertIn(f"- '{pattern}'", app_filter)
         for pattern in ("content/**", "firebase.json", ".firebaserc",
-                        "scripts/validate_content.py", "scripts/tests/**"):
+                        "scripts/validate_content.py", "scripts/tests/**",
+                        "schemas/projects.schema.json", "scripts/content_v3.py",
+                        "scripts/generate_content.py", "scripts/requirements-content.txt"):
             with self.subTest(filter="content", pattern=pattern):
                 self.assertIn(f"- '{pattern}'", content_filter)
         for pattern in (".github/workflows/**", "scripts/**"):
@@ -273,6 +275,9 @@ class DeploymentMatrixTest(unittest.TestCase):
                 self.assertIn(f"- '{pattern}'", validation_filter)
         self.assertNotIn(".github/workflows/**", app_filter)
         self.assertNotIn(".github/workflows/**", content_filter)
+        for pattern in ("lib/l10n/app_pt.arb", "lib/l10n/app_en.arb"):
+            self.assertIn(f"- '{pattern}'", validation_filter)
+            self.assertNotIn(pattern, content_filter)
 
     def test_workflow_only_changes_run_scripts_and_app_checks_without_publishing(self):
         self.assertIn("needs.changes.outputs.validation == 'true'",
@@ -294,6 +299,10 @@ class DeploymentMatrixTest(unittest.TestCase):
         )
         self.assertIn("--only hosting:contentDev --project", content_text)
         self.assertIn("--only hosting:content --project", content_text)
+        self.assertLess(
+            content_text.index("--only hosting:content --project"),
+            content_text.index('scripts/verify_hosted_content.py --branch "$GITHUB_REF_NAME"'),
+        )
 
     def test_publish_steps_are_branch_guarded(self):
         for lines, steps in (

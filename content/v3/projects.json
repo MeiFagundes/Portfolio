@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 3,
+  "projects": [
+    {
+      "id": "Portfolio",
+      "priority": 0,
+      "title": "meifagundes.com",
+      "descriptions": {
+        "pt": {
+          "concept": "Portfólio bilíngue que permite publicar novos projetos sem recompilar o site.",
+          "implementation": "O ViewModel recebe o repositório por injeção de dependência e reutiliza a requisição em curso. Testes unitários e de widgets cobrem falhas de rede e layouts com texto ampliado.",
+          "technicalHighlights": [
+            "A sessão guarda a lista imutável após a primeira carga bem-sucedida.",
+            "Ao fechar a sessão, o ViewModel sinaliza o cancelamento de uma requisição em curso."
+          ]
+        },
+        "en": {
+          "concept": "A bilingual portfolio that lets me publish new projects without rebuilding the site.",
+          "implementation": "The ViewModel receives its repository through dependency injection and shares in-flight requests. Unit and widget tests cover network failures and layouts with larger text.",
+          "technicalHighlights": [
+            "The session keeps an immutable list after the first successful load.",
+            "When the session closes, the ViewModel signals cancellation of any in-flight request."
+          ]
+        }
+      },
+      "technologies": [
+        "Dart",
+        "Flutter Web",
+        "WebAssembly",
+        "Flutter Test",
+        "GitHub Actions",
+        "Firebase Hosting"
+      ],
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/Portfolio"
+        },
+        {
+          "type": "tests",
+          "url": "https://github.com/MeiFagundes/Portfolio/tree/master/test"
+        }
+      ],
+      "concepts": [
+        "MVVM",
+        "Dependency Injection"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/web/icons/ms-icon-310x310.png"
+      },
+      "context": {
+        "type": "personal"
+      },
+      "platforms": [
+        "web"
+      ],
+      "featured": true
+    },
+    {
+      "id": "Pokedex-Flutter",
+      "priority": 1,
+      "title": "Pokédex",
+      "descriptions": {
+        "pt": {
+          "concept": "Catálogo responsivo com os tipos, a altura e o peso dos primeiros 898 Pokémon.",
+          "implementation": "Ao fim da lista, o controlador pede ao repositório até 20 novos itens. Ele usa o total já carregado como offset e evita chamadas simultâneas para a mesma página."
+        },
+        "en": {
+          "concept": "A responsive catalog of the first 898 Pokémon, with types, height, and weight.",
+          "implementation": "As you scroll, the controller requests up to 20 entries at a time from the repository. It uses the loaded count as the next offset and prevents overlapping requests."
+        }
+      },
+      "technologies": [
+        "Dart",
+        "Flutter",
+        "GetX",
+        "HTTP",
+        "PokeAPI"
+      ],
+      "links": [
+        {
+          "type": "launch",
+          "url": "https://meifagundes.com/pokedex/"
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/Pokedex"
+        }
+      ],
+      "concepts": [
+        "Pagination",
+        "State Management"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/MeiFagundes/Pokedex/main/assets/images/readme-screenshot.png",
+        "alt": {
+          "pt": "Grade com nove Pokémon, cada um com imagem, tipo, altura e peso.",
+          "en": "Grid of nine Pokémon, each with an illustration, type, height, and weight."
+        }
+      },
+      "context": {
+        "type": "personal"
+      },
+      "platforms": [
+        "web"
+      ],
+      "featured": true
+    },
+    {
+      "id": "MeiScoopBucket",
+      "priority": 2,
+      "title": "Mei's Scoop Bucket",
+      "descriptions": {
+        "pt": {
+          "concept": "Coleção de pacotes para instalar e atualizar aplicativos no Windows.",
+          "implementation": "A automação valida os manifestos e testa as atualizações. Antes de atualizar o mVolt+, um script usa hashes SHA-256 para verificar a integridade dos backups de perfis e evitar duplicatas.",
+          "technicalHighlights": [
+            "A integração contínua testa o bucket com Windows PowerShell e PowerShell 7.",
+            "O Excavator procura novas versões para os manifestos a cada quatro horas."
+          ]
+        },
+        "en": {
+          "concept": "A collection of packages for installing and updating Windows apps.",
+          "implementation": "The workflow validates manifests and tests automated updates. Before upgrading mVolt+, a script uses SHA-256 hashes to verify profile backups and avoid storing duplicate copies.",
+          "technicalHighlights": [
+            "Continuous integration tests the bucket with both Windows PowerShell and PowerShell 7.",
+            "Excavator checks for new manifest versions every four hours."
+          ]
+        }
+      },
+      "technologies": [
+        "PowerShell",
+        "Scoop",
+        "Pester",
+        "GitHub Actions"
+      ],
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/MeiScoopBucket"
+        },
+        {
+          "type": "documentation",
+          "url": "https://github.com/MeiFagundes/MeiScoopBucket#install"
+        },
+        {
+          "type": "tests",
+          "url": "https://github.com/MeiFagundes/MeiScoopBucket/actions/workflows/ci.yml"
+        }
+      ],
+      "concepts": [
+        "CI",
+        "Backup Integrity",
+        "Deduplication"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/ScoopInstaller/scoopinstaller.github.io/main/public/social-card.png"
+      },
+      "context": {
+        "type": "openSource"
+      },
+      "platforms": [
+        "windows"
+      ],
+      "featured": true
+    },
+    {
+      "id": "MyQuimicaLab",
+      "priority": 3,
+      "title": "MyQuimicaLab",
+      "descriptions": {
+        "pt": {
+          "concept": "Jogo de química orgânica que desenvolvi com o CEFET-MG na iniciação científica.",
+          "implementation": "Cada tipo de questão usa um atributo da molécula, como o grupo funcional. O gerador sorteia três respostas incorretas sem repetição e embaralha as quatro opções."
+        },
+        "en": {
+          "concept": "An organic chemistry game I developed with CEFET-MG as part of a research project.",
+          "implementation": "Each question type uses a molecular property, such as the functional group. The generator picks three distinct wrong answers at random and shuffles all four options."
+        }
+      },
+      "technologies": [
+        "JavaScript",
+        "Phaser",
+        "HTML5",
+        "CSS",
+        "JSON"
+      ],
+      "links": [
+        {
+          "type": "launch",
+          "url": "https://meifagundes.com/my-quimica-lab/"
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MyQuimicaLab/MyQuimicaLab.github.io"
+        }
+      ],
+      "concepts": [
+        "Random Sampling"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/MyQuimicaLab.jpg",
+        "alt": {
+          "pt": "Personagem em um laboratório em pixel art, entre bancadas e equipamentos.",
+          "en": "A character in a pixel-art laboratory among benches and equipment."
+        }
+      },
+      "context": {
+        "type": "research",
+        "organization": "CEFET-MG"
+      },
+      "platforms": [
+        "web"
+      ]
+    },
+    {
+      "id": "PolarisAI",
+      "priority": 4,
+      "title": "PolarisAI",
+      "descriptions": {
+        "pt": {
+          "concept": "Protótipo de assistente pessoal com clientes para Android e web.",
+          "implementation": "A API usa reflexão para chamar o método associado à intenção identificada pelo StarlightAI. Em pedidos de alarme, o assistente confirma o horário ou pergunta qual usar."
+        },
+        "en": {
+          "concept": "A personal assistant prototype with Android and web clients.",
+          "implementation": "The API uses reflection to select a response handler for the highest-scoring intent from StarlightAI. The alarm handler confirms the requested time or asks for it if missing."
+        }
+      },
+      "technologies": [
+        "Kotlin",
+        "Android",
+        "C#",
+        "ASP.NET Core",
+        "ML.NET",
+        "SQL Server"
+      ],
+      "links": [
+        {
+          "type": "launch",
+          "url": "https://meifagundes.com/polaris-ai/"
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/PolarisAI",
+          "label": {
+            "pt": "Backend",
+            "en": "Backend"
+          }
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/PolarisAI-Android",
+          "label": {
+            "pt": "App Android",
+            "en": "Android app"
+          }
+        },
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/PolarisAI-Web",
+          "label": {
+            "pt": "Cliente web",
+            "en": "Web client"
+          }
+        }
+      ],
+      "concepts": [
+        "Reflection",
+        "Intent Classification"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/PolarisAI.png"
+      },
+      "context": {
+        "type": "personal"
+      },
+      "platforms": [
+        "android",
+        "web"
+      ]
+    },
+    {
+      "id": "Starlight",
+      "priority": 5,
+      "title": "StarlightAI",
+      "descriptions": {
+        "pt": {
+          "concept": "Biblioteca que identifica a intenção por trás de comandos em inglês.",
+          "implementation": "O algoritmo SDCA treina um classificador binário por intenção a partir de vetores de texto. Se a maior probabilidade ficar abaixo de 80%, a biblioteca marca a intenção como desconhecida."
+        },
+        "en": {
+          "concept": "A library that identifies the intent behind English commands.",
+          "implementation": "It converts text into feature vectors and trains a binary classifier per intent using SDCA. If the highest probability falls below 80%, it marks the intent as unknown."
+        }
+      },
+      "technologies": [
+        "C#",
+        ".NET Core",
+        "ML.NET"
+      ],
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/StarlightAI"
+        }
+      ],
+      "concepts": [
+        "NLP",
+        "Logistic Regression",
+        "Binary Classification"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Starlight.jpg",
+        "alt": {
+          "pt": "Terminal lista três intenções com suas pontuações; a primeira é adicionar um lembrete.",
+          "en": "A terminal lists three scored intents, with adding a reminder ranked first."
+        }
+      }
+    },
+    {
+      "id": "Sqrt8086",
+      "priority": 6,
+      "title": "Sqrt8086",
+      "descriptions": {
+        "pt": {
+          "concept": "Calculadora de raízes quadradas para o 8086 que usa apenas aritmética inteira.",
+          "implementation": "A iteração de Newton aproxima √n ao substituir x por (x + n/x) / 2. A instrução SHR divide a soma inteira por dois. A rotina usa uma escala de 100 para estimar os centésimos."
+        },
+        "en": {
+          "concept": "A square root calculator for the 8086 that uses only integer arithmetic.",
+          "implementation": "Each Newton iteration approximates √n by updating x to (x + n/x) / 2. The SHR instruction halves the integer sum. Scaling by 100 lets the routine estimate hundredths."
+        }
+      },
+      "technologies": [
+        "Assembly",
+        "Intel 8086"
+      ],
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/Sqrt8086"
+        }
+      ],
+      "concepts": [
+        "Fixed-point arithmetic",
+        "Newton’s method",
+        "Bitwise Operations"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Sqrt8086.jpg",
+        "alt": {
+          "pt": "Emulador mostra 249,86 como aproximação da raiz quadrada de 62432.",
+          "en": "The emulator shows 249.86 as the approximate square root of 62432."
+        }
+      },
+      "context": {
+        "type": "experimental"
+      }
+    },
+    {
+      "id": "ListDeclutteringTool",
+      "priority": 7,
+      "title": "List Decluttering Tool",
+      "descriptions": {
+        "pt": {
+          "concept": "Utilitário que transforma tabelas copiadas ou arquivos de texto em listas com um item por linha.",
+          "implementation": "O separador é configurável. Um filtro opcional usa int.TryParse para descartar entradas como 123 sem remover os dígitos de códigos como A12."
+        },
+        "en": {
+          "concept": "A desktop utility that turns copied tables or text files into lists with one item per line.",
+          "implementation": "The parser splits fields on a configurable delimiter. An optional filter uses int.TryParse to remove entries like 123 while keeping codes like A12 intact."
+        }
+      },
+      "technologies": [
+        "C#",
+        ".NET Framework",
+        "WPF",
+        "XAML",
+        "Windows"
+      ],
+      "links": [
+        {
+          "type": "source",
+          "url": "https://github.com/MeiFagundes/ListDeclutteringTool"
+        }
+      ],
+      "concepts": [
+        "Text Parsing",
+        "Text Filtering"
+      ],
+      "image": {
+        "url": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/ListDeclutteringTool.jpg",
+        "alt": {
+          "pt": "A tabela de entrada tem palavras, números e categorias; a saída mantém só as palavras, uma por linha.",
+          "en": "The input table contains words, numbers, and categories; the output keeps just the words, one per line."
+        }
+      },
+      "context": {
+        "type": "personal"
+      },
+      "platforms": [
+        "windows"
+      ]
+    }
+  ]
+}

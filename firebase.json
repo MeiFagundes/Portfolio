@@ -133,7 +133,7 @@
           ]
         },
         {
-          "source": "/v2/**",
+          "source": "/@(v2|v3)/**",
           "headers": [
             {
               "key": "Access-Control-Allow-Origin",
@@ -178,7 +178,7 @@
           ]
         },
         {
-          "source": "/v2/**",
+          "source": "/@(v2|v3)/**",
           "headers": [
             {
               "key": "Access-Control-Allow-Origin",
