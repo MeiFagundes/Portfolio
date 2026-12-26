@@ -63,7 +63,7 @@ GitHub Actions validates content-only changes without setting up Flutter. App ch
 
 Firebase Hosting configuration and site targets are in [`firebase.json`](firebase.json) and [`.firebaserc`](.firebaserc). The app site's SPA fallback loads the portfolio shell for unknown paths such as `/watch` and `/fr/`, while the localized documents and the existing static demos are served from their own files. The `meifagundes.com` and `live.meifagundes.com` domains stay attached to the existing production app site.
 
-The dedicated site `meifagundesdotcom-lumi` (target `lumi`, public directory `hosting/redirect`) backs the HTTPS shortcut `https://lumi.meifagundes.com/`. It responds with a 302 redirect only for `/` to `https://instance-20261226-054525.tail578f4c.ts.net/`; access to Lumi still depends on the tailnet and its login. Its authorized manual deploy is `firebase deploy --only hosting:lumi --project meifagundesdotcom`; the GitHub Actions workflow does not publish it.
+The dedicated site `meifagundesdotcom-lumi` (target `lumi`, public directory `hosting/redirect`) backs the HTTPS shortcut `https://lumi.meifagundes.com/`. It responds with a 302 redirect only for `/` to `https://lumi-agent.tail578f4c.ts.net/`; access to Lumi still depends on the tailnet and its login. Its authorized manual deploy is `firebase deploy --only hosting:lumi --project meifagundesdotcom`; the GitHub Actions workflow does not publish it.
 
 For CI and deployment, create a public GitHub Actions **repository variable** named `PORTFOLIO_WATCH_URL` under **Settings → Secrets and variables → Actions → Variables**. Both development and production builds read this variable. No viewer URL is stored in the repository; leaving the variable unset publishes the page in its unavailable state.
 
