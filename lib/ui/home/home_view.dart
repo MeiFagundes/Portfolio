@@ -6,9 +6,18 @@ import 'package:meifagundesdotcom/ui/home/widgets/profile.dart';
 import 'package:meifagundesdotcom/ui/home/widgets/project_list_view.dart';
 import 'package:meifagundesdotcom/ui/core/padding_sizes.dart';
 
-class Home extends StatelessWidget {
+class Home extends StatefulWidget {
   const Home({super.key, required this.viewModel});
   final HomeViewModel viewModel;
+
+  @override
+  State<Home> createState() => _HomeState();
+}
+
+class _HomeState extends State<Home> {
+  final GlobalKey _projectListKey = GlobalKey();
+
+  HomeViewModel get viewModel => widget.viewModel;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +126,7 @@ class Home extends StatelessWidget {
 
   Widget get projectList => ListenableBuilder(
     listenable: viewModel,
-    builder: (context, child) => ProjectListView(viewModel: viewModel),
+    builder: (context, child) =>
+        ProjectListView(key: _projectListKey, viewModel: viewModel),
   );
 }

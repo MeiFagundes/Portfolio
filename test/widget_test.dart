@@ -209,7 +209,15 @@ void main() {
     final strings = AppLocalizations.of(context);
     expect(strings.appVersion(PortfolioContent.version), 'v2.1.0');
     expect(ProjectLinkType.download.label(strings), 'Download');
-    expect(ProjectLinkType.unknown.label(strings), isEmpty);
+    expect(ProjectLinkType.launch.label(strings), 'Open');
+    expect(ProjectLinkType.source.label(strings), 'View on GitHub');
+    expect(ProjectLinkType.documentation.label(strings), 'View documentation');
+    expect(ProjectLinkType.article.label(strings), 'Read article');
+    expect(ProjectLinkType.tests.label(strings), 'View tests');
+    expect(
+      ProjectLinkType.source.label(strings, customLabel: 'Backend'),
+      'Backend',
+    );
   });
 
   testWidgets(

@@ -92,7 +92,7 @@ class HttpProjectService implements ProjectService {
     if (decoded is! Map<String, dynamic>) {
       throw const FormatException('Project content must be a JSON object.');
     }
-    if (decoded['schemaVersion'] != 2) {
+    if (decoded['schemaVersion'] is! int || decoded['schemaVersion'] != 3) {
       throw FormatException(
         'Unsupported project content schema version "${decoded['schemaVersion']}".',
       );

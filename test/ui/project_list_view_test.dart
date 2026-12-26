@@ -124,9 +124,10 @@ List<ProjectModel> _projects() => [
   for (var index = 0; index < 7; index++)
     ProjectModel(
       id: 'project-$index',
+      priority: index,
       title: 'Project $index',
       descriptions: {
-        'pt': const ProjectDescription(
+        'pt': ProjectDescription(
           concept: 'Descrição preservada',
           implementation: 'Implementação técnica',
         ),
@@ -138,7 +139,7 @@ List<ProjectModel> _projects() => [
         ),
       },
       technologies: const ['Dart', 'Flutter'],
-      imagePath: 'https://example.test/image-$index.png',
+      image: ProjectImage(url: 'https://example.test/image-$index.png'),
       links: [
         if (index.isEven)
           ProjectLink(

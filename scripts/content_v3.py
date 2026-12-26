@@ -1,6 +1,7 @@
 """Publication rules and deterministic projections for the authored catalog."""
 
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -54,7 +55,10 @@ def validate_url(value, label):
     try:
         url = urlsplit(value)
         if (
-            url.scheme in {"http", "https"}
+            not any(character.isspace() for character in value)
+            and "\\" not in value
+            and not re.search(r"%(?![0-9A-Fa-f]{2})", value)
+            and url.scheme in {"http", "https"}
             and url.hostname
             and url.username is None
             and not url.netloc.endswith(":")

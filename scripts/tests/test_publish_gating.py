@@ -339,6 +339,49 @@ class DeploymentMatrixTest(unittest.TestCase):
     def test_flutter_pin_matches_the_documented_sdk(self):
         self.assertEqual(workflow_model.scalar(VERIFY_JOB, "flutter-version"), "'3.50.3'")
 
+    def test_app_promotion_verifies_hosted_content_before_deploy(self):
+        text = "\n".join(APP_JOB)
+        guard = workflow_model.run_script(
+            APP_JOB, "Verify hosted content before app promotion"
+        )
+        self.assertIn(
+            'scripts/verify_hosted_content.py --branch "$GITHUB_REF_NAME"', guard
+        )
+        self.assertLess(
+            text.index("Verify hosted content before app promotion"),
+            text.index("Deploy production site"),
+        )
+        self.assertLess(
+            text.index("Verify hosted content before app promotion"),
+            text.index("Publish stable development preview"),
+        )
+
+    def test_verification_builds_both_outputs_with_environment_content(self):
+        text = "\n".join(VERIFY_JOB)
+        self.assertIn("meifagundesdotcom-content-dev.web.app/v3/projects.json", text)
+        self.assertIn("meifagundesdotcom-content.web.app/v3/projects.json", text)
+        self.assertNotIn("/v2/projects.json", text)
+        self.assertRegex(
+            re.sub(r"\s+", " ", text),
+            r"github\.ref == 'refs/heads/develop' && "
+            r"'https://meifagundesdotcom-content-dev\.web\.app/v3/projects\.json' "
+            r"\|\| 'https://meifagundesdotcom-content\.web\.app/v3/projects\.json'",
+        )
+        for name in (
+            "Build Wasm web app",
+            "Build development Wasm web app",
+            "Build pull request Wasm web app",
+            "Build JavaScript compatibility web app",
+        ):
+            with self.subTest(step=name):
+                script = workflow_model.run_script(VERIFY_JOB, name)
+                self.assertIn(
+                    '--dart-define=PORTFOLIO_CONTENT_URL="$PORTFOLIO_CONTENT_URL"',
+                    script,
+                )
+        self.assertIn("name: portfolio-web-js-${{ github.sha }}", text)
+        self.assertIn("path: build/web-js/", text)
+
 
 GATE = workflow_model.run_script(GATE_JOB, "Check all required jobs")
 GATE_BASE = {

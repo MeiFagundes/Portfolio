@@ -8,15 +8,20 @@ extension ProjectLinkPresentation on ProjectLinkType {
     ProjectLinkType.launch => Icons.launch_rounded,
     ProjectLinkType.download => Icons.download,
     ProjectLinkType.source => CustomIcons.github,
-    ProjectLinkType.unknown => Icons.circle,
+    ProjectLinkType.documentation => Icons.menu_book_outlined,
+    ProjectLinkType.article => Icons.article_outlined,
+    ProjectLinkType.tests => Icons.fact_check_outlined,
   };
 
-  String label(AppLocalizations localizations) => switch (this) {
-    ProjectLinkType.launch => localizations.openProject,
-    ProjectLinkType.download => localizations.downloadProject,
-    ProjectLinkType.source => localizations.viewSource,
-    ProjectLinkType.unknown => '',
-  };
-
-  bool get isHighlighted => this == ProjectLinkType.launch;
+  String label(AppLocalizations localizations, {String? customLabel}) {
+    if (customLabel != null) return customLabel;
+    return switch (this) {
+      ProjectLinkType.launch => localizations.openProject,
+      ProjectLinkType.download => localizations.downloadProject,
+      ProjectLinkType.source => localizations.viewSource,
+      ProjectLinkType.documentation => localizations.viewProjectDocumentation,
+      ProjectLinkType.article => localizations.readProjectArticle,
+      ProjectLinkType.tests => localizations.viewProjectTests,
+    };
+  }
 }

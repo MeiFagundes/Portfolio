@@ -38,26 +38,46 @@ AppDependencies fakeDependencies(
   onDispose: onDispose,
 );
 
-ProjectModel sampleProject({String title = 'Projeto', String? id}) =>
-    ProjectModel(
-      id: id ?? 'sample-project',
-      title: title,
-      descriptions: const {
-        'pt': ProjectDescription(
-          concept: 'Descrição preservada',
-          implementation: 'Implementação técnica',
-        ),
-        'en': ProjectDescription(
-          concept: 'Project concept',
-          implementation: 'Technical implementation',
-        ),
-      },
-      technologies: const ['Dart', 'Flutter'],
-      imagePath: 'https://example.com/image.png',
-      links: [
+ProjectModel sampleProject({
+  String title = 'Projeto',
+  String? id,
+  int priority = 0,
+  bool featured = false,
+  ProjectContext? context,
+  List<ProjectPlatform> platforms = const [],
+  List<String> technologies = const ['Dart', 'Flutter'],
+  List<String> concepts = const [],
+  List<String> highlights = const [],
+  LocalizedText? imageAlt,
+  List<ProjectLink>? links,
+}) => ProjectModel(
+  id: id ?? 'sample-project',
+  priority: priority,
+  title: title,
+  featured: featured,
+  context: context,
+  platforms: platforms,
+  descriptions: {
+    'pt': ProjectDescription(
+      concept: 'Descrição preservada',
+      implementation: 'Implementação técnica',
+      technicalHighlights: highlights,
+    ),
+    'en': ProjectDescription(
+      concept: 'Project concept',
+      implementation: 'Technical implementation',
+      technicalHighlights: highlights,
+    ),
+  },
+  technologies: technologies,
+  concepts: concepts,
+  image: ProjectImage(url: 'https://example.com/image.png', alt: imageAlt),
+  links:
+      links ??
+      [
         const ProjectLink(
           type: ProjectLinkType.source,
           uri: 'https://example.com',
         ),
       ],
-    );
+);

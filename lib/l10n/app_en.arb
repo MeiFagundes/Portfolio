@@ -79,6 +79,46 @@
       "project": { "type": "String" }
     }
   },
+  "featuredProject": "Featured",
+  "@featuredProject": {
+    "description": "Text label marking a featured project."
+  },
+  "projectTechnologies": "Technologies",
+  "@projectTechnologies": {
+    "description": "Heading for the languages, frameworks, and tools group."
+  },
+  "projectConcepts": "Concepts",
+  "@projectConcepts": {
+    "description": "Heading for the algorithms, practices, and fundamentals group."
+  },
+  "technicalDetails": "Technical details",
+  "@technicalDetails": {
+    "description": "Action that shows or collapses a project's technical details."
+  },
+  "contextPersonal": "Personal",
+  "@contextPersonal": { "description": "Context for a personal project." },
+  "contextResearch": "Research",
+  "@contextResearch": { "description": "Context for a research project." },
+  "contextAcademic": "Academic",
+  "@contextAcademic": { "description": "Context for an academic project." },
+  "contextOpenSource": "Open source",
+  "@contextOpenSource": { "description": "Context for an open-source project." },
+  "contextExperimental": "Experimental",
+  "@contextExperimental": { "description": "Context for an experimental project." },
+  "contextProfessional": "Professional",
+  "@contextProfessional": { "description": "Context for a professional project." },
+  "platformAndroid": "Android",
+  "@platformAndroid": { "description": "Accessible name for the Android platform." },
+  "platformIos": "iOS",
+  "@platformIos": { "description": "Accessible name for the iOS platform." },
+  "platformWeb": "Web",
+  "@platformWeb": { "description": "Accessible name for the web platform." },
+  "platformWindows": "Windows",
+  "@platformWindows": { "description": "Accessible name for the Windows platform." },
+  "platformMacos": "macOS",
+  "@platformMacos": { "description": "Accessible name for the macOS platform." },
+  "platformLinux": "Linux",
+  "@platformLinux": { "description": "Accessible name for the Linux platform." },
   "email": "Email",
   "@email": {
     "description": "Label for the email contact."

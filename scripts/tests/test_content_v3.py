@@ -1,7 +1,9 @@
 import copy
 from email.message import Message
 from io import BytesIO
+import json
 from pathlib import Path
+from urllib.error import URLError
 import sys
 import tempfile
 import unittest
@@ -80,6 +82,19 @@ class ContentV3Test(unittest.TestCase):
         with patch.object(catalog, "FormatChecker", NoUriChecker):
             with self.assertRaisesRegex(ValueError, "URI format validation is unavailable"):
                 self.check(self.minimal)
+        for url in (
+            "https://example.test\\path",
+            "https://example.test/%oops",
+            "https://user:pass@example.test",
+            "https://example.test:",
+            "https://example.test:0/",
+            "https://example.test:99999/",
+            "https://example.test/a b",
+            "ftp://example.test",
+        ):
+            with self.subTest(url=url), self.assertRaisesRegex(ValueError, "URL"):
+                catalog.validate_url(url, "url")
+        catalog.validate_url("http://example.test:8080/a?b=c#d", "url")
 
     def test_highlights_are_optional_only_as_a_pair(self):
         descriptions = self.project["descriptions"]
@@ -155,6 +170,41 @@ class ContentV3Test(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "draft.json"):
                 hosting.expected_catalogs(root)
 
+    def test_hosted_content_failure_is_reported_within_the_deadline(self):
+        with (
+            patch.object(hosting, "urlopen", side_effect=URLError("offline")),
+            patch.object(hosting.time, "sleep"),
+            patch.object(hosting.time, "monotonic", side_effect=[0, 0, 200]),
+        ):
+            with self.assertRaisesRegex(ValueError, "verification failed:.*offline"):
+                hosting.check_hosting("content.example.test", {"v3/projects.json": {}})
+
+    def test_hosting_verification_requests_the_three_paths_on_each_host(self):
+        self.assertEqual(
+            hosting.HOSTS,
+            {
+                "develop": "meifagundesdotcom-content-dev.web.app",
+                "master": "meifagundesdotcom-content.web.app",
+            },
+        )
+        catalogs = {path: {"schemaVersion": int(path[1])} for path in sorted(hosting.PATHS)}
+        for branch, host in hosting.HOSTS.items():
+            with self.subTest(branch=branch):
+                requested = []
+
+                def respond(url, timeout):
+                    requested.append(url)
+                    path = url.split(f"https://{host}/", 1)[1]
+                    response = _FakeResponse(url, catalogs[path])
+                    return response
+
+                with patch.object(hosting, "urlopen", side_effect=respond):
+                    hosting.check_hosting(host, catalogs)
+                self.assertEqual(
+                    requested,
+                    [f"https://{host}/{path}" for path in sorted(hosting.PATHS)],
+                )
+
     def test_live_verification_rejects_wrong_url_headers_or_data(self):
         url = "https://meifagundesdotcom-content-dev.web.app/v3/projects.json"
         expected = {"schemaVersion": 3}
@@ -179,3 +229,122 @@ class ContentV3Test(unittest.TestCase):
                 else:
                     with self.assertRaisesRegex(ValueError, error):
                         hosting.check_response(url, response, expected)
+
+    def test_arb_link_labels_are_complete_and_paired(self):
+        self.assertEqual(
+            catalog.LINK_LABEL_KEYS,
+            {
+                "launch": "openProject",
+                "download": "downloadProject",
+                "source": "viewSource",
+                "documentation": "viewProjectDocumentation",
+                "article": "readProjectArticle",
+                "tests": "viewProjectTests",
+            },
+        )
+        catalogs = {
+            language: catalog.read_json(catalog.ROOT / f"lib/l10n/app_{language}.arb")
+            for language in catalog.LANGUAGES
+        }
+        for language, messages in catalogs.items():
+            for key in catalog.LINK_LABEL_KEYS.values():
+                with self.subTest(language=language, key=key):
+                    self.assertTrue(messages.get(key, "").strip())
+        self.assertEqual(
+            {key for key in catalogs["pt"] if not key.startswith("@")},
+            {key for key in catalogs["en"] if not key.startswith("@")},
+        )
+
+    def test_generated_outputs_match_independent_legacy_links_and_readers(self):
+        outputs = catalog.legacy_outputs()
+        for version, path in ((1, catalog.V1_PATH), (2, catalog.V2_PATH)):
+            content = json.loads(outputs[path])
+            for project in content["projects"]:
+                with self.subTest(version=version, project=project["id"]):
+                    self.assertEqual(
+                        [(link["type"], link["url"]) for link in project["links"]],
+                        EXPECTED_LEGACY_LINKS[project["id"]],
+                    )
+        _strict_read_v1(outputs[catalog.V1_PATH])
+        _strict_read_v2(outputs[catalog.V2_PATH])
+
+
+class _FakeResponse(BytesIO):
+    def __init__(self, url, payload):
+        super().__init__(json.dumps(payload).encode())
+        self.status = 200
+        self.url = url
+        self.headers = Message()
+        self.headers["Content-Type"] = "application/json; charset=utf-8"
+        self.headers["Access-Control-Allow-Origin"] = "*"
+        self.headers["Cache-Control"] = "public, max-age=60, s-maxage=60"
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+
+EXPECTED_LEGACY_LINKS = {
+    "Portfolio": [
+        ("source", "https://github.com/MeiFagundes/Portfolio"),
+    ],
+    "Pokedex-Flutter": [
+        ("launch", "https://meifagundes.com/pokedex/"),
+        ("source", "https://github.com/MeiFagundes/Pokedex"),
+    ],
+    "MeiScoopBucket": [
+        ("source", "https://github.com/MeiFagundes/MeiScoopBucket"),
+    ],
+    "MyQuimicaLab": [
+        ("launch", "https://meifagundes.com/my-quimica-lab/"),
+        ("source", "https://github.com/MyQuimicaLab/MyQuimicaLab.github.io"),
+    ],
+    "PolarisAI": [
+        ("launch", "https://meifagundes.com/polaris-ai/"),
+        ("source", "https://github.com/MeiFagundes/PolarisAI"),
+    ],
+    "Starlight": [
+        ("source", "https://github.com/MeiFagundes/StarlightAI"),
+    ],
+    "Sqrt8086": [
+        ("source", "https://github.com/MeiFagundes/Sqrt8086"),
+    ],
+    "ListDeclutteringTool": [
+        ("source", "https://github.com/MeiFagundes/ListDeclutteringTool"),
+    ],
+}
+
+
+def _strict_read_v1(payload):
+    content = json.loads(payload)
+    assert set(content) == {"schemaVersion", "projects"} and content["schemaVersion"] == 1
+    for project in content["projects"]:
+        assert set(project) == {"id", "priority", "title", "description", "imageUrl", "links"}
+        assert all(isinstance(project[field], str) and project[field].strip()
+                   for field in ("id", "title", "description"))
+        assert type(project["priority"]) is int
+        assert set(project["links"][0]) == {"type", "url"} if project["links"] else True
+        for link in project["links"]:
+            assert set(link) == {"type", "url"}
+            assert link["type"] in {"launch", "download", "source"}
+
+
+def _strict_read_v2(payload):
+    content = json.loads(payload)
+    assert set(content) == {"schemaVersion", "projects"} and content["schemaVersion"] == 2
+    for project in content["projects"]:
+        assert set(project) == {
+            "id", "priority", "title", "descriptions", "technologies", "imageUrl", "links",
+        }
+        assert set(project["descriptions"]) == {"pt", "en"}
+        for paragraphs in project["descriptions"].values():
+            assert set(paragraphs) == {"concept", "implementation"}
+            assert all(isinstance(text, str) and text.strip() for text in paragraphs.values())
+        tags = project["technologies"]
+        assert isinstance(tags, list) and all(isinstance(tag, str) and tag.strip() for tag in tags)
+        assert len({tag.strip().casefold() for tag in tags}) == len(tags)
+        for link in project["links"]:
+            assert set(link) == {"type", "url"}
+            assert link["type"] in {"launch", "download", "source"}

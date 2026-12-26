@@ -106,6 +106,10 @@ jobs:
       # Pushes to develop publish a preview channel, so they must be noindex.
       PORTFOLIO_METADATA_CONTEXT: >-
         ${{ github.ref == 'refs/heads/master' && 'production' || 'preview' }}
+      PORTFOLIO_CONTENT_URL: >-
+        ${{ github.ref == 'refs/heads/develop' &&
+          'https://meifagundesdotcom-content-dev.web.app/v3/projects.json' ||
+          'https://meifagundesdotcom-content.web.app/v3/projects.json' }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -125,17 +129,19 @@ jobs:
         run: >-
           flutter build web --release --wasm
           --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
+          --dart-define=PORTFOLIO_CONTENT_URL="$PORTFOLIO_CONTENT_URL"
       - name: Build development Wasm web app
         if: github.ref == 'refs/heads/develop'
         run: >-
           flutter build web --release --wasm
           --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
-          --dart-define=PORTFOLIO_CONTENT_URL=https://meifagundesdotcom-content-dev.web.app/v2/projects.json
+          --dart-define=PORTFOLIO_CONTENT_URL="$PORTFOLIO_CONTENT_URL"
       - name: Build pull request Wasm web app
         if: github.event_name == 'pull_request'
         run: >-
           flutter build web --release --wasm
           --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
+          --dart-define=PORTFOLIO_CONTENT_URL="$PORTFOLIO_CONTENT_URL"
       - name: Prepare web metadata
         run: >-
           python3 scripts/prepare_web.py --output build/web
@@ -154,6 +160,7 @@ jobs:
         run: >-
           flutter build web --release --output=build/web-js
           --dart-define=PORTFOLIO_WATCH_URL="$PORTFOLIO_WATCH_URL"
+          --dart-define=PORTFOLIO_CONTENT_URL="$PORTFOLIO_CONTENT_URL"
       - name: Prepare and validate JavaScript build metadata
         run: |
           python3 scripts/prepare_web.py --output build/web-js --context "$PORTFOLIO_METADATA_CONTEXT"
@@ -165,6 +172,12 @@ jobs:
         with:
           name: portfolio-web-${{ github.sha }}
           path: build/web/
+          if-no-files-found: error
+          retention-days: 1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portfolio-web-js-${{ github.sha }}
+          path: build/web-js/
           if-no-files-found: error
           retention-days: 1
 
@@ -325,6 +338,8 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+      - name: Verify hosted content before app promotion
+        run: python3 scripts/verify_hosted_content.py --branch "$GITHUB_REF_NAME"
       - uses: actions/setup-node@v4
         with:
           node-version: '24.18.0'

@@ -34,7 +34,7 @@ Future<AppDependencies> createAppDependencies() async {
       const String.fromEnvironment(
         'PORTFOLIO_CONTENT_URL',
         defaultValue:
-            'https://meifagundesdotcom-content.web.app/v2/projects.json',
+            'https://meifagundesdotcom-content.web.app/v3/projects.json',
       ),
     ),
   );

@@ -79,6 +79,46 @@
       "project": { "type": "String" }
     }
   },
+  "featuredProject": "Destaque",
+  "@featuredProject": {
+    "description": "Indicação textual de projeto em destaque."
+  },
+  "projectTechnologies": "Tecnologias",
+  "@projectTechnologies": {
+    "description": "Título do grupo de linguagens, frameworks e ferramentas."
+  },
+  "projectConcepts": "Conceitos",
+  "@projectConcepts": {
+    "description": "Título do grupo de algoritmos, práticas e fundamentos."
+  },
+  "technicalDetails": "Detalhes técnicos",
+  "@technicalDetails": {
+    "description": "Ação para mostrar ou recolher os detalhes técnicos de um projeto."
+  },
+  "contextPersonal": "Pessoal",
+  "@contextPersonal": { "description": "Contexto de projeto pessoal." },
+  "contextResearch": "Pesquisa",
+  "@contextResearch": { "description": "Contexto de projeto de pesquisa." },
+  "contextAcademic": "Acadêmico",
+  "@contextAcademic": { "description": "Contexto de projeto acadêmico." },
+  "contextOpenSource": "Código aberto",
+  "@contextOpenSource": { "description": "Contexto de projeto de código aberto." },
+  "contextExperimental": "Experimental",
+  "@contextExperimental": { "description": "Contexto de projeto experimental." },
+  "contextProfessional": "Profissional",
+  "@contextProfessional": { "description": "Contexto de projeto profissional." },
+  "platformAndroid": "Android",
+  "@platformAndroid": { "description": "Nome acessível da plataforma Android." },
+  "platformIos": "iOS",
+  "@platformIos": { "description": "Nome acessível da plataforma iOS." },
+  "platformWeb": "Web",
+  "@platformWeb": { "description": "Nome acessível da plataforma web." },
+  "platformWindows": "Windows",
+  "@platformWindows": { "description": "Nome acessível da plataforma Windows." },
+  "platformMacos": "macOS",
+  "@platformMacos": { "description": "Nome acessível da plataforma macOS." },
+  "platformLinux": "Linux",
+  "@platformLinux": { "description": "Nome acessível da plataforma Linux." },
   "email": "E-mail",
   "@email": {
     "description": "Rótulo do contato por e-mail."

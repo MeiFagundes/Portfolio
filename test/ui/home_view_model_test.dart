@@ -90,4 +90,36 @@ void main() {
     expect(await model.openLink('mailto:example@example.com'), isFalse);
     expect(launcher.lastUri, 'mailto:example@example.com');
   });
+
+  test('expanded details belong to the session and each project ID', () async {
+    final model = HomeViewModel(
+      repository: FakeProjectRepository(() async => []),
+      linkLauncher: FakeLinkLauncher(),
+    );
+    var notifications = 0;
+    model.addListener(() => notifications++);
+    expect(model.isProjectExpanded('one'), isFalse);
+    model.toggleProjectDetails('one');
+    model.toggleProjectDetails('two');
+    expect(model.isProjectExpanded('one'), isTrue);
+    expect(model.isProjectExpanded('two'), isTrue);
+    expect(notifications, 2);
+    model.toggleProjectDetails('one');
+    expect(model.isProjectExpanded('one'), isFalse);
+    expect(model.isProjectExpanded('two'), isTrue);
+    expect(notifications, 3);
+
+    final secondSession = HomeViewModel(
+      repository: FakeProjectRepository(() async => []),
+      linkLauncher: FakeLinkLauncher(),
+    );
+    addTearDown(secondSession.dispose);
+    expect(secondSession.isProjectExpanded('one'), isFalse);
+    expect(secondSession.isProjectExpanded('two'), isFalse);
+
+    model.dispose();
+    model.toggleProjectDetails('three');
+    expect(model.isProjectExpanded('three'), isFalse);
+    expect(notifications, 3);
+  });
 }

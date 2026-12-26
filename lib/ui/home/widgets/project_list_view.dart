@@ -43,6 +43,9 @@ class ProjectListView extends StatelessWidget {
                       project,
                       key: ValueKey(project.id),
                       onOpenLink: viewModel.openLink,
+                      isExpanded: viewModel.isProjectExpanded(project.id),
+                      onToggleDetails: () =>
+                          viewModel.toggleProjectDetails(project.id),
                       deferImage: true,
                     ),
                 ],

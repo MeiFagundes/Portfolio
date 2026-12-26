@@ -15,12 +15,20 @@ class HomeViewModel extends ChangeNotifier {
   final LinkLauncher _linkLauncher;
   ProjectLoadStatus _status = ProjectLoadStatus.initial;
   List<ProjectModel> _projects = const [];
+  final Set<String> _expandedProjectIds = <String>{};
   Future<void>? _pendingLoad;
   final _abort = Completer<void>();
   bool _disposed = false;
 
   ProjectLoadStatus get status => _status;
   List<ProjectModel> get projects => _projects;
+  bool isProjectExpanded(String id) => _expandedProjectIds.contains(id);
+
+  void toggleProjectDetails(String id) {
+    if (_disposed) return;
+    if (!_expandedProjectIds.remove(id)) _expandedProjectIds.add(id);
+    notifyListeners();
+  }
 
   /// Rebuilds and repeated events share the in-flight or completed load.
   Future<void> loadProjects() {
