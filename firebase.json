@@ -195,6 +195,22 @@
           ]
         }
       ]
+    },
+    {
+      "target": "lumi",
+      "public": "hosting/redirect",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "https://instance-20261226-054525.tail578f4c.ts.net/",
+          "type": 302
+        }
+      ]
     }
   ]
 }
