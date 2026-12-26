@@ -17,7 +17,7 @@ CONFIG = json.loads((ROOT / "firebase.json").read_text(encoding="utf-8"))
 TARGETS = {site["target"]: site for site in CONFIG["hosting"]}
 APP = TARGETS["app"]
 LUMI = TARGETS["lumi"]
-LUMI_DESTINATION = "https://instance-20261226-054525.tail578f4c.ts.net/"
+LUMI_DESTINATION = "https://lumi-agent.tail578f4c.ts.net/"
 REVALIDATE = "no-cache, max-age=0, must-revalidate"
 APP_EXECUTABLES = (
     "/main.dart.js",

@@ -207,7 +207,7 @@
       "redirects": [
         {
           "source": "/",
-          "destination": "https://instance-20261226-054525.tail578f4c.ts.net/",
+          "destination": "https://lumi-agent.tail578f4c.ts.net/",
           "type": 302
         }
       ]
