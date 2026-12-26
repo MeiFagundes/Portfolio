@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 CONFIG = json.loads((ROOT / "firebase.json").read_text(encoding="utf-8"))
 TARGETS = {site["target"]: site for site in CONFIG["hosting"]}
 APP = TARGETS["app"]
+LUMI = TARGETS["lumi"]
+LUMI_DESTINATION = "https://instance-20261226-054525.tail578f4c.ts.net/"
 REVALIDATE = "no-cache, max-age=0, must-revalidate"
 APP_EXECUTABLES = (
     "/main.dart.js",
@@ -111,7 +113,7 @@ def headers_for(site, path):
 class AppDeliveryTest(unittest.TestCase):
     def test_app_site_still_serves_the_flutter_build(self):
         self.assertEqual(APP["public"], "build/web")
-        self.assertEqual(set(TARGETS), {"app", "content", "contentDev"})
+        self.assertEqual(set(TARGETS), {"app", "content", "contentDev", "lumi"})
 
     def test_document_routes_are_not_redirected_or_rewritten_elsewhere(self):
         self.assertNotIn("redirects", APP)
@@ -227,7 +229,7 @@ class ContentDeliveryTest(unittest.TestCase):
 
     def test_anonymous_json_endpoints_keep_their_contract(self):
         for name in ("content", "contentDev"):
-            for path in ("/v1/projects.json", "/v2/projects.json"):
+            for path in ("/v1/projects.json", "/v2/projects.json", "/v3/projects.json"):
                 with self.subTest(site=name, path=path):
                     found = headers_for(TARGETS[name], path)
                     for key, value in CONTENT_HEADERS.items():
@@ -239,6 +241,33 @@ class ContentDeliveryTest(unittest.TestCase):
                 self.assertNotIn("rewrites", TARGETS[name])
 
 
+class LumiRedirectTest(unittest.TestCase):
+    def test_lumi_site_is_an_isolated_public_directory(self):
+        self.assertEqual(LUMI["public"], "hosting/redirect")
+        self.assertEqual(
+            LUMI["ignore"],
+            ["firebase.json", "**/.*", "**/node_modules/**"],
+        )
+
+    def test_lumi_site_redirects_only_the_root(self):
+        redirects = LUMI["redirects"]
+        self.assertEqual(len(redirects), 1)
+        redirect = redirects[0]
+        self.assertEqual(set(redirect), {"source", "destination", "type"})
+        self.assertEqual(redirect["source"], "/")
+        self.assertEqual(redirect["destination"], LUMI_DESTINATION)
+        self.assertEqual(redirect["type"], 302)
+
+    def test_lumi_site_has_no_other_hosting_behaviour(self):
+        for key in ("rewrites", "headers", "cleanUrls", "trailingSlash"):
+            with self.subTest(key=key):
+                self.assertNotIn(key, LUMI)
+        for redirect in LUMI["redirects"]:
+            for value in (redirect["source"], redirect["destination"]):
+                with self.subTest(value=value):
+                    self.assertNotIn("*", value)
+
+
 class DeploymentTargetsTest(unittest.TestCase):
     def test_hosting_targets_map_to_the_existing_sites(self):
         targets = json.loads((ROOT / ".firebaserc").read_text(encoding="utf-8"))["targets"]
@@ -246,6 +275,7 @@ class DeploymentTargetsTest(unittest.TestCase):
         self.assertEqual(hosting["app"], ["meifagundesdotcom"])
         self.assertEqual(hosting["content"], ["meifagundesdotcom-content"])
         self.assertEqual(hosting["contentDev"], ["meifagundesdotcom-content-dev"])
+        self.assertEqual(hosting["lumi"], ["meifagundesdotcom-lumi"])
 
     def test_demo_sources_are_present_as_standalone_sites(self):
         for demo in DEMO_ROUTES:

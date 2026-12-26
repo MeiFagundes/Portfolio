@@ -133,7 +133,7 @@
           ]
         },
         {
-          "source": "/v2/**",
+          "source": "/@(v2|v3)/**",
           "headers": [
             {
               "key": "Access-Control-Allow-Origin",
@@ -178,7 +178,7 @@
           ]
         },
         {
-          "source": "/v2/**",
+          "source": "/@(v2|v3)/**",
           "headers": [
             {
               "key": "Access-Control-Allow-Origin",
@@ -193,6 +193,22 @@
               "value": "application/json; charset=utf-8"
             }
           ]
+        }
+      ]
+    },
+    {
+      "target": "lumi",
+      "public": "hosting/redirect",
+      "ignore": [
+        "firebase.json",
+        "**/.*",
+        "**/node_modules/**"
+      ],
+      "redirects": [
+        {
+          "source": "/",
+          "destination": "https://instance-20261226-054525.tail578f4c.ts.net/",
+          "type": 302
         }
       ]
     }

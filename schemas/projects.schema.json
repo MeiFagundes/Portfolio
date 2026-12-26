@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Portfólio de Mei Fagundes · contrato v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "projects"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 3,
+      "type": "integer"
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/project"
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https?://[^/\\s?#]+(?:[/?#][^\\s]*)?$"
+    },
+    "translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pt",
+        "en"
+      ],
+      "properties": {
+        "pt": {
+          "$ref": "#/$defs/text"
+        },
+        "en": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "personal",
+            "research",
+            "academic",
+            "openSource",
+            "experimental",
+            "professional"
+          ]
+        },
+        "organization": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "concept",
+        "implementation"
+      ],
+      "properties": {
+        "concept": {
+          "$ref": "#/$defs/text"
+        },
+        "implementation": {
+          "$ref": "#/$defs/text"
+        },
+        "technicalHighlights": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "uniqueItems": true,
+          "minItems": 1,
+          "maxItems": 4
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url"
+      ],
+      "properties": {
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "alt": {
+          "$ref": "#/$defs/translation"
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "url"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "launch",
+            "source",
+            "download",
+            "documentation",
+            "article",
+            "tests"
+          ]
+        },
+        "url": {
+          "$ref": "#/$defs/url"
+        },
+        "label": {
+          "$ref": "#/$defs/translation"
+        }
+      }
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "priority",
+        "title",
+        "descriptions",
+        "technologies",
+        "image",
+        "links"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/text"
+        },
+        "priority": {
+          "type": "integer"
+        },
+        "featured": {
+          "type": "boolean",
+          "default": false
+        },
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "android",
+              "ios",
+              "web",
+              "windows",
+              "macos",
+              "linux"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "descriptions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "pt",
+            "en"
+          ],
+          "properties": {
+            "pt": {
+              "$ref": "#/$defs/description"
+            },
+            "en": {
+              "$ref": "#/$defs/description"
+            }
+          }
+        },
+        "technologies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "uniqueItems": true
+        },
+        "concepts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          },
+          "uniqueItems": true
+        },
+        "image": {
+          "$ref": "#/$defs/image"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/link"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

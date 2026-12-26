@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate both public portfolio content contracts before a Hosting deploy."""
+"""Validate all public portfolio content contracts before a Hosting deploy."""
 
 import json
 import sys
@@ -95,9 +95,9 @@ def validate_envelope(content: object, version: int, path: Path) -> list[dict]:
     return projects
 
 
-def validate() -> int:
-    v1 = validate_envelope(json.loads(V1_PATH.read_text(encoding="utf-8")), 1, V1_PATH)
-    v2 = validate_envelope(json.loads(V2_PATH.read_text(encoding="utf-8")), 2, V2_PATH)
+def validate_pair(legacy_content, bilingual_content) -> int:
+    v1 = validate_envelope(legacy_content, 1, V1_PATH)
+    v2 = validate_envelope(bilingual_content, 2, V2_PATH)
     if len(v1) != len(v2):
         raise ValueError("v1 and v2 project metadata must describe the same projects")
     shared_fields = ("id", "priority", "title", "imageUrl", "links")
@@ -107,10 +107,20 @@ def validate() -> int:
     return len(v2)
 
 
+def validate() -> int:
+    return validate_pair(
+        json.loads(V1_PATH.read_text(encoding="utf-8")),
+        json.loads(V2_PATH.read_text(encoding="utf-8")),
+    )
+
+
 if __name__ == "__main__":
+    from content_v3 import check_outputs, legacy_outputs
+
     try:
+        check_outputs(legacy_outputs())
         count = validate()
     except (OSError, json.JSONDecodeError, ValueError) as error:
         print(f"Content validation failed: {error}", file=sys.stderr)
         raise SystemExit(1) from error
-    print(f"Validated v1 and v2 content for {count} projects.")
+    print(f"Validated v1, v2 and v3 content for {count} projects.")

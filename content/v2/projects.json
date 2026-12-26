@@ -18,11 +18,12 @@
       "technologies": [
         "Dart",
         "Flutter Web",
-        "MVVM",
         "WebAssembly",
         "Flutter Test",
         "GitHub Actions",
-        "Firebase Hosting"
+        "Firebase Hosting",
+        "MVVM",
+        "Dependency Injection"
       ],
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/web/icons/ms-icon-310x310.png",
       "links": [
@@ -51,7 +52,9 @@
         "Flutter",
         "GetX",
         "HTTP",
-        "PokeAPI"
+        "PokeAPI",
+        "Pagination",
+        "State Management"
       ],
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Pokedex/main/assets/images/readme-screenshot.png",
       "links": [
@@ -84,7 +87,9 @@
         "Scoop",
         "Pester",
         "GitHub Actions",
-        "CI"
+        "CI",
+        "Backup Integrity",
+        "Deduplication"
       ],
       "imageUrl": "https://raw.githubusercontent.com/ScoopInstaller/scoopinstaller.github.io/main/public/social-card.png",
       "links": [
@@ -113,7 +118,8 @@
         "Phaser",
         "HTML5",
         "CSS",
-        "JSON"
+        "JSON",
+        "Random Sampling"
       ],
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/MyQuimicaLab.jpg",
       "links": [
@@ -147,7 +153,9 @@
         "C#",
         "ASP.NET Core",
         "ML.NET",
-        "SQL Server"
+        "SQL Server",
+        "Reflection",
+        "Intent Classification"
       ],
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/PolarisAI.png",
       "links": [
@@ -180,7 +188,8 @@
         ".NET Core",
         "ML.NET",
         "NLP",
-        "Logistic Regression"
+        "Logistic Regression",
+        "Binary Classification"
       ],
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Starlight.jpg",
       "links": [
@@ -208,7 +217,8 @@
         "Assembly",
         "Intel 8086",
         "Fixed-point arithmetic",
-        "Newton’s method"
+        "Newton’s method",
+        "Bitwise Operations"
       ],
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/Sqrt8086.jpg",
       "links": [
@@ -237,7 +247,9 @@
         ".NET Framework",
         "WPF",
         "XAML",
-        "Windows"
+        "Windows",
+        "Text Parsing",
+        "Text Filtering"
       ],
       "imageUrl": "https://raw.githubusercontent.com/MeiFagundes/Portfolio/master/assets/images/ListDeclutteringTool.jpg",
       "links": [
